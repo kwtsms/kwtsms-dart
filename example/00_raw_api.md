@@ -13,7 +13,7 @@ For production use, the `kwtsms` package handles phone normalization, message cl
 
 ## Prerequisites
 
-1. A kwtSMS account ([sign up free](https://www.kwtsms.com/signup/))
+1. A kwtSMS account ([sign up free](https://www.kwtsms.com/cportal/signup/?utm_source=dart&utm_medium=readme&utm_campaign=integrations))
 2. Your API credentials (not your mobile number): [kwtsms.com](https://www.kwtsms.com/login/) > Account > API
 3. Dart 3.0+ installed
 
