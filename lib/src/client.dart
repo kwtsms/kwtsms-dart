@@ -30,7 +30,8 @@ class SendResult {
   final String result;
   final String? msgId;
   final int? numbers;
-  final int? pointsCharged;
+  // 2026-12-03 21:49 +03: num, the API may return decimal credits; int threw a type error (#2172)
+  final num? pointsCharged;
   final double? balanceAfter;
   final String? code;
   final String? description;
@@ -94,7 +95,8 @@ class BulkSendResult {
   final bool bulk;
   final int batches;
   final int numbers;
-  final int pointsCharged;
+  // 2026-12-03 21:49 +03: num, decimal credits (#2172)
+  final num pointsCharged;
   final double? balanceAfter;
   final List<String> msgIds;
   final List<BatchError> errors;
@@ -784,7 +786,8 @@ class KwtSMS {
           result: 'OK',
           msgId: data['msg-id'] as String?,
           numbers: data['numbers'] as int?,
-          pointsCharged: data['points-charged'] as int?,
+          // 2026-12-03 21:49 +03: decimal credits (#2172)
+          pointsCharged: data['points-charged'] as num?,
           balanceAfter: bal,
           invalid: invalid,
         );
@@ -860,7 +863,8 @@ class KwtSMS {
     final msgIds = <String>[];
     final errors = <BatchError>[];
     var totalNumbers = 0;
-    var totalPoints = 0;
+    // 2026-12-03 21:49 +03: num, decimal credits (#2172)
+    num totalPoints = 0;
     double? lastBalance;
 
     for (var i = 0; i < batches.length; i++) {
@@ -880,7 +884,7 @@ class KwtSMS {
         final mid = batchResult['msg-id'] as String?;
         if (mid != null) msgIds.add(mid);
         totalNumbers += (batchResult['numbers'] as int?) ?? 0;
-        totalPoints += (batchResult['points-charged'] as int?) ?? 0;
+        totalPoints += (batchResult['points-charged'] as num?) ?? 0;
         final bal = (batchResult['balance-after'] as num?)?.toDouble();
         if (bal != null) {
           lastBalance = bal;

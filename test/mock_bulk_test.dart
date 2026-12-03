@@ -29,6 +29,8 @@ class _FakeHttpClient implements HttpClient {
   _FakeHttpClient(this.calls);
   final List<_Captured> calls;
   double balance = 1000;
+  // 2026-12-03 21:49 +03: credits per number; 1.5 tests decimal credits (#2172)
+  num pointsPer = 1;
 
   @override
   Duration? connectionTimeout;
@@ -63,12 +65,12 @@ class _FakeRequest implements HttpClientRequest {
     final payload = jsonDecode(utf8.decode(_body)) as Map<String, dynamic>;
     _client.calls.add(_Captured(_url, payload));
     final count = (payload['mobile'] as String).split(',').length;
-    _client.balance -= count;
+    _client.balance -= count * _client.pointsPer;
     return _FakeResponse(jsonEncode({
       'result': 'OK',
       'msg-id': 'mock-${_client.calls.length}',
       'numbers': count,
-      'points-charged': count,
+      'points-charged': count * _client.pointsPer,
       'balance-after': _client.balance,
       'unix-timestamp': 1700000000,
     }));
@@ -140,5 +142,21 @@ void main() {
     expect(result.pointsCharged, 250);
     expect(result.balanceAfter, 750);
     expect(sms.cachedBalance, 750);
+  });
+
+  // 2026-12-03 21:49 +03: decimal credits from the API do not throw and add up (#2172)
+  test('send() accepts decimal points-charged (mocked, offline)', () async {
+    final fake = _FakeHttpClient(<_Captured>[])..pointsPer = 1.5;
+    final numbers =
+        List.generate(250, (i) => '9659${(1000000 + i).toString()}');
+    final sms =
+        KwtSMS('dart_username', 'dart_password', testMode: true, logFile: '');
+    final result = await HttpOverrides.runZoned(
+      () => sms.send(numbers.join(','), 'Dart decimal credits test'),
+      createHttpClient: (_) => fake,
+    );
+    expect(result.result, 'OK');
+    expect(result.pointsCharged, 375);
+    expect(result.balanceAfter, 625);
   });
 }
