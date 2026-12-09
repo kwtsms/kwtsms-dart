@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
 ### Added
 - Error codes ERR034, ERR035, ERR036.
 
