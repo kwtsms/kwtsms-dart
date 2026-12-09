@@ -2,8 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+- Error codes ERR034, ERR035, ERR036.
+
+### Changed
+- Credit values keep decimals: `pointsCharged` is `num` (use `.toInt()` where an `int` is needed).
+
 ### Fixed
-- `send()` accepts decimal credit values from the API (for example 1.5); before, a decimal `points-charged` threw a type error after the message was sent. `pointsCharged` is now `num`: code that assigns it to an `int` needs `.toInt()`.
+- Bug fixes.
 
 ## [0.2.0] - 2026-11-07
 
