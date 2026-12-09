@@ -11,7 +11,8 @@ const String apiBaseUrl = 'https://www.kwtsms.com/API/';
 /// pubspec.yaml: a unit test and the publish workflow fail when it differs.
 // 2026-11-05 14:18 +03: added so kwtSMS can count accounts per integration (#939).
 // 2026-11-07 02:33 +03: 0.2.0 release (User-Agent, placeholder number, ERR028 text). int-rerelease-number
-const String kwtsmsVersion = '0.2.0';
+// 2026-12-09 07:27 +03: 0.3.0 release (#2172)
+const String kwtsmsVersion = '0.3.0';
 
 /// Build the User-Agent from an optional app token: `[app token ]kwtsms-dart/<version>`.
 ///
@@ -83,6 +84,17 @@ Future<Map<String, dynamic>> apiRequest({
     } catch (_) {
       errorMsg = 'Invalid JSON response: $responseBody';
       throw FormatException(errorMsg);
+    }
+
+    // 2026-12-09 15:35 +03: prefer *-exact credit fields; plain key gets the exact value, *-exact key stays (#2172)
+    for (final k in const [
+      'available',
+      'purchased',
+      'points-charged',
+      'balance-after',
+    ]) {
+      final exact = data['$k-exact'];
+      if (exact is num) data[k] = exact;
     }
 
     success = data['result'] == 'OK';

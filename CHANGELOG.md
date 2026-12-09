@@ -2,11 +2,14 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
 ### Added
 - Error codes ERR034, ERR035, ERR036.
 
 ### Changed
 - Credit values keep decimals: `pointsCharged` is `num` (use `.toInt()` where an `int` is needed).
+- Credit values use the exact decimal values when the API sends them.
 
 ### Fixed
 - Bug fixes.
