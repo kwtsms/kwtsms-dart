@@ -9,6 +9,7 @@
 
 ### Changed
 - Credit values keep decimals: `pointsCharged` is `num` (use `.toInt()` where an `int` is needed).
+- Credit values use the exact decimal values when the API sends them.
 
 ### Fixed
 - Bug fixes.

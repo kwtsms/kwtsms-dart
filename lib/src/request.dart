@@ -86,6 +86,17 @@ Future<Map<String, dynamic>> apiRequest({
       throw FormatException(errorMsg);
     }
 
+    // 2026-12-09 15:35 +03: prefer *-exact credit fields; plain key gets the exact value, *-exact key stays (#2172)
+    for (final k in const [
+      'available',
+      'purchased',
+      'points-charged',
+      'balance-after',
+    ]) {
+      final exact = data['$k-exact'];
+      if (exact is num) data[k] = exact;
+    }
+
     success = data['result'] == 'OK';
     if (!success) {
       errorMsg = data['description'] as String? ?? 'Unknown error';
