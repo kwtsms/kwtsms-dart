@@ -36,6 +36,7 @@ void main() {
         'ERR034', // 2026-12-08 14:29 +03: #2172
         'ERR035',
         'ERR036',
+        'ERR037', // 2026-12-10 10:13 +03: #466
         'ERR_INVALID_INPUT',
       ];
       for (final code in expectedCodes) {

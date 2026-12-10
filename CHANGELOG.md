@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- Error code ERR037 (HTTPS required).
+
 ## [0.3.0] - 2026-12-09
 
 ### Added
