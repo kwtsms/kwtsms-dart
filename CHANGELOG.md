@@ -35,7 +35,7 @@
 ## [0.1.11] - 2026-03-13
 
 ### Removed
-- Built-in CLI. Use [kwtsms-cli](https://github.com/boxlinknet/kwtsms-cli) instead.
+- Built-in CLI. Use [kwtsms-cli](https://github.com/kwtsms/kwtsms-cli) instead.
 
 ## [0.1.10] - 2026-03-07
 

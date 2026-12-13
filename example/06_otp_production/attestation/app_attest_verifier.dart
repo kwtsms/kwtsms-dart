@@ -11,7 +11,7 @@
 //
 // References:
 //   - https://developer.apple.com/documentation/devicecheck/dcappattestservice
-//   - https://developer.apple.com/documentation/devicecheck/validating_apps_that_connect_to_your_server
+//   - https://developer.apple.com/documentation/devicecheck/validating-apps-that-connect-to-your-server
 
 import '../otp_service.dart';
 
