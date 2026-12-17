@@ -30,7 +30,7 @@ class SendResult {
   final String result;
   final String? msgId;
   final int? numbers;
-  // 2026-12-03 21:49 +03: num, the API may return decimal credits; int threw a type error (#2172)
+  // num, the API may return decimal credits; int threw a type error
   final num? pointsCharged;
   final double? balanceAfter;
   final String? code;
@@ -105,7 +105,7 @@ class BulkSendResult {
   final bool bulk;
   final int batches;
   final int numbers;
-  // 2026-12-03 21:49 +03: num, decimal credits (#2172)
+  // num, decimal credits
   final num pointsCharged;
   final double? balanceAfter;
   final List<String> msgIds;
@@ -319,7 +319,7 @@ class KwtSMS {
   final bool testMode;
   final String _logFile;
 
-  // 2026-11-05 14:18 +03: User-Agent sent on every API call (#939).
+  // User-Agent sent on every API call.
   final String _userAgent;
 
   /// Library version, sent in the User-Agent.
@@ -356,7 +356,7 @@ class KwtSMS {
   /// - [logFile]: path to JSONL log file (empty string disables logging)
   /// - [appName]: product token of the calling app or plugin, e.g.
   ///   `kwtsms-wordpress/3.5.2`, sent before the library token in the User-Agent
-  // 2026-11-05 14:18 +03: appName added for per-integration counts (#939).
+  // appName added for per-integration counts.
   KwtSMS(
     this._username,
     this._password, {
@@ -888,7 +888,7 @@ class KwtSMS {
           result: 'OK',
           msgId: data['msg-id'] as String?,
           numbers: data['numbers'] as int?,
-          // 2026-12-03 21:49 +03: decimal credits (#2172)
+          // decimal credits
           pointsCharged: data['points-charged'] as num?,
           balanceAfter: bal,
           invalid: invalid,
@@ -973,7 +973,7 @@ class KwtSMS {
     final msgIds = <String>[];
     final errors = <BatchError>[];
     var totalNumbers = 0;
-    // 2026-12-03 21:49 +03: num, decimal credits (#2172)
+    // num, decimal credits
     num totalPoints = 0;
     double? lastBalance;
 

@@ -26,7 +26,7 @@ jobs:
             echo "::error::Tag version ($tag_version) does not match pubspec.yaml version ($pub_version)"
             exit 1
           fi
-          # 2026-11-05 14:19 +03: kwtsmsVersion is sent in the User-Agent, so it must equal the tag (#939).
+          # kwtsmsVersion is sent in the User-Agent, so it must equal the tag.
           lib_version=$(grep -oE "kwtsmsVersion = '[^']+'" lib/src/request.dart | cut -d"'" -f2)
           if [ "$tag_version" != "$lib_version" ]; then
             echo "::error::kwtsmsVersion ($lib_version) in lib/src/request.dart does not match tag ($tag_version)"
@@ -43,7 +43,7 @@ jobs:
         run: dart analyze
 
       - name: Run tests
-        # 2026-11-05 08:20 +03: phone tests read KWTSMS_TEST_NUMBER (skipped when unset), int-testnumber.
+        # phone tests read KWTSMS_TEST_NUMBER (skipped when unset).
         env:
           KWTSMS_TEST_NUMBER: ${{ secrets.KWTSMS_TEST_NUMBER }}
         run: dart test --exclude-tags=integration

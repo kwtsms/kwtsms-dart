@@ -31,6 +31,6 @@ export 'src/phone.dart'
         validatePhoneFormat;
 export 'src/message.dart' show cleanMessage;
 export 'src/env.dart' show loadEnvFile;
-// 2026-11-05 14:18 +03: buildUserAgent and kwtsmsVersion exported (#939).
+// buildUserAgent and kwtsmsVersion exported.
 export 'src/request.dart'
     show apiRequest, buildUserAgent, kwtsmsVersion, UnknownOutcomeException;

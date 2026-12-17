@@ -15,8 +15,8 @@ const Map<String, String> apiErrors = {
   'ERR004':
       'This account does not have API access. Contact kwtSMS support to enable it.',
   'ERR005': 'This account is blocked. Contact kwtSMS support.',
-  // 2026-11-05 08:20 +03: ERR006 and ERR025 examples use the 965XXXXXXXX
-  // placeholder, the old sample belongs to a real person. int-testnumber.
+  // ERR006 and ERR025 examples use the 965XXXXXXXX
+  // placeholder, the old sample belongs to a real person.
   'ERR006':
       'No valid phone numbers. Make sure each number includes the country code (e.g., 965XXXXXXXX for Kuwait, not XXXXXXXX).',
   'ERR007':
@@ -43,7 +43,7 @@ const Map<String, String> apiErrors = {
       'This country is not activated on your account. Contact kwtSMS support to enable the destination country.',
   'ERR027':
       'HTML tags are not allowed in the message. Remove any HTML content and try again.',
-  // 2026-10-22 15:38 +03: ERR028 is opt-in per account with a per-account window, not a fixed 15 s.
+  // ERR028 is opt-in per account with a per-account window, not a fixed 15 s.
   'ERR028':
       "Sent to the same number too soon. Duplicate SMS protection is on for this account, so the whole request was rejected and nothing was charged. Wait for the account's window (10 seconds by default) before resending.",
   'ERR029': 'Message ID does not exist or is incorrect.',
@@ -52,11 +52,11 @@ const Map<String, String> apiErrors = {
   'ERR031': 'Message rejected: bad language detected.',
   'ERR032': 'Message rejected: spam detected.',
   'ERR033': 'No active coverage found. Contact kwtSMS support.',
-  // 2026-12-08 14:29 +03: ERR034-ERR036 added from the API documentation (#sec-errors), #2172.
+  // ERR034-ERR036 added from the API documentation (#sec-errors).
   'ERR034': 'Your IP is a banned proxy or VPN. Send from a normal connection.',
   'ERR035': 'Daily international SMS limit reached.',
   'ERR036': 'Emoji are not supported.',
-  // 2026-12-10 10:13 +03: ERR037 added (HTTPS required, live 2027-01-01), #466.
+  // ERR037 added (HTTPS required).
   'ERR037':
       'HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused from 2027-01-01.',
   'ERR_INVALID_INPUT':

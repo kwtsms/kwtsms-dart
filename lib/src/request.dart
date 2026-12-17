@@ -10,9 +10,9 @@ const String apiBaseUrl = 'https://www.kwtsms.com/API/';
 
 /// Library version, sent in the User-Agent. Must equal `version:` in
 /// pubspec.yaml: a unit test and the publish workflow fail when it differs.
-// 2026-11-05 14:18 +03: added so kwtSMS can count accounts per integration (#939).
-// 2026-11-07 02:33 +03: 0.2.0 release (User-Agent, placeholder number, ERR028 text). int-rerelease-number
-// 2026-12-09 07:27 +03: 0.3.0 release (#2172)
+// added so kwtSMS can count accounts per integration.
+// 0.2.0 release (User-Agent, placeholder number, ERR028 text).
+// 0.3.0 release
 const String kwtsmsVersion = '0.3.0';
 
 /// Build the User-Agent from an optional app token: `[app token ]kwtsms-dart/<version>`.
@@ -21,10 +21,10 @@ const String kwtsmsVersion = '0.3.0';
 /// header) and non-ASCII characters are removed, whitespace runs become '-',
 /// leading and trailing '-' are trimmed, and it is cut to 64 characters.
 /// Empty gives the library token only.
-// 2026-11-05 14:18 +03: added for per-integration counts (#939).
+// added for per-integration counts.
 String buildUserAgent([String appName = '']) {
   final kept = appName.runes
-      // 2026-11-05 14:19 +03: non-ASCII spaces only above C1, so CR/LF never become '-' (#939).
+      // non-ASCII spaces only above C1, so CR/LF never become '-'.
       .where((r) => (r >= 0x20 && r < 0x7f) || (r > 0x9f && _isSpace(r)))
       .map(String.fromCharCode)
       .join();
@@ -55,7 +55,7 @@ Future<Map<String, dynamic>> apiRequest({
   required String endpoint,
   required Map<String, dynamic> payload,
   String logFile = '',
-  // 2026-11-05 14:18 +03: User-Agent header; empty sends the library token only (#939).
+  // User-Agent header; empty sends the library token only.
   String userAgent = '',
 }) async {
   final url = Uri.parse('$apiBaseUrl$endpoint/');
@@ -73,7 +73,7 @@ Future<Map<String, dynamic>> apiRequest({
     final request = await client.postUrl(url);
     request.headers.set('Content-Type', 'application/json');
     request.headers.set('Accept', 'application/json');
-    // 2026-11-05 14:18 +03: 'kwtsms-dart/<version>', prefixed by the app token when given (#939).
+    // 'kwtsms-dart/<version>', prefixed by the app token when given.
     request.headers
         .set('User-Agent', userAgent.isEmpty ? buildUserAgent() : userAgent);
 
@@ -108,7 +108,7 @@ Future<Map<String, dynamic>> apiRequest({
       throw UnknownOutcomeException(errorMsg);
     }
 
-    // 2026-12-09 15:35 +03: prefer *-exact credit fields; plain key gets the exact value, *-exact key stays (#2172)
+    // prefer *-exact credit fields; plain key gets the exact value, *-exact key stays
     for (final k in const [
       'available',
       'purchased',

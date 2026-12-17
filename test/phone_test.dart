@@ -1,7 +1,7 @@
-// 2026-11-05 08:18 +03: Kuwait samples now come from KWTSMS_TEST_NUMBER via
+// Kuwait samples now come from KWTSMS_TEST_NUMBER via
 // test_number.dart (skipped when unset), format variants built at runtime,
 // assertions hide the values; the India sample no longer embeds a Kuwait
-// sample. Why: the old samples belong to real people. int-testnumber.
+// sample. Why: the old samples belong to real people.
 import 'package:test/test.dart';
 import 'package:kwtsms/kwtsms.dart';
 

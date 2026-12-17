@@ -4,10 +4,10 @@ import 'package:kwtsms/kwtsms.dart';
 
 import 'test_number.dart';
 
-// 2026-11-05 08:20 +03: live sends go only to KWTSMS_TEST_NUMBER (skipped when
+// live sends go only to KWTSMS_TEST_NUMBER (skipped when
 // unset); local-rejection tests use the 965XXXXXXXX placeholder; the live
 // 250-number bulk send to generated numbers is removed (covered offline by
-// mock_bulk_test.dart). Why: those numbers belong to real people. int-testnumber.
+// mock_bulk_test.dart). Why: those numbers belong to real people.
 void main() {
   final username = Platform.environment['DART_USERNAME'] ?? '';
   final password = Platform.environment['DART_PASSWORD'] ?? '';
@@ -32,7 +32,7 @@ void main() {
   //
   // Tests that do NOT consume credits (rejected locally):
   //   send to too-short, email, empty, emoji-only: 0
-  //   (2026-11-07 00:03 +03: wrong creds moved to mock_auth_test.dart, neg-auth-tests)
+  //   (wrong creds moved to mock_auth_test.dart)
   //
   const totalCreditsNeeded = 7;
 
@@ -64,8 +64,8 @@ void main() {
       expect(result.balance, greaterThanOrEqualTo(0));
     });
 
-    // 2026-11-07 00:03 +03: wrong-credential test mocked; live failed logins trip the
-    // security log (task neg-auth-tests). 'verify with wrong credentials
+    // wrong-credential test mocked; live failed logins trip the
+    // security log. 'verify with wrong credentials
     // fails' moved offline to test/mock_auth_test.dart.
 
     test('balance returns a number', () async {

@@ -1,6 +1,4 @@
 // FILE:    tool/live_test.dart
-// CREATED: 2026-12-09 14:08 +03
-// TASK:    #2172 (release check, manager c31035)
 // WHAT:    Release live check: verify + one test=1 send through this package; prints parsed values and their types.
 // USAGE:   run by .github/workflows/live-test.yml only (needs KWTSMS_USERNAME, KWTSMS_PASSWORD, KWTSMS_TEST_NUMBER).
 import 'dart:io';
