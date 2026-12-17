@@ -1,5 +1,9 @@
 // kwtSMS API error code mappings and error enrichment.
 
+/// Action text for a send that may have reached kwtSMS without an answer.
+const String unknownOutcomeAction =
+    'The message may have been accepted. Check the Sending Queue or message reports in your kwtSMS account before you send it again.';
+
 /// Complete map of kwtSMS API error codes to developer-friendly action messages.
 const Map<String, String> apiErrors = {
   'ERR001':

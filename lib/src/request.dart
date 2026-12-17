@@ -1,4 +1,5 @@
 // HTTP request utility for kwtSMS API.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -38,6 +39,13 @@ String buildUserAgent([String appName = '']) {
 
 bool _isSpace(int r) => String.fromCharCode(r).trim().isEmpty;
 
+/// A send failed after the request may have reached kwtSMS (timeout or reset
+/// after the request was written, non-JSON or cut-off reply). Only thrown for
+/// the send endpoint. The library never retries it.
+class UnknownOutcomeException extends HttpException {
+  UnknownOutcomeException(super.message);
+}
+
 /// Make a POST request to a kwtSMS API endpoint.
 ///
 /// Returns the parsed JSON response as a Map.
@@ -54,6 +62,9 @@ Future<Map<String, dynamic>> apiRequest({
   String responseBody = '';
   bool success = false;
   String? errorMsg;
+  final isSend = endpoint == 'send';
+  // True once the request is handed to the socket: from then on the server may have it.
+  var written = false;
 
   try {
     final client = HttpClient();
@@ -70,11 +81,15 @@ Future<Map<String, dynamic>> apiRequest({
     request.contentLength = body.length;
     request.add(body);
 
+    written = true;
     final response = await request.close().timeout(
           const Duration(seconds: 15),
         );
 
-    responseBody = await response.transform(utf8.decoder).join();
+    responseBody = await response
+        .transform(utf8.decoder)
+        .join()
+        .timeout(const Duration(seconds: 15));
     client.close(force: false);
 
     // Parse JSON response (read body even on 4xx/5xx)
@@ -103,14 +118,23 @@ Future<Map<String, dynamic>> apiRequest({
     }
 
     return data;
+  } on TimeoutException {
+    errorMsg = 'Request timed out';
+    if (isSend && written) throw UnknownOutcomeException(errorMsg);
+    throw HttpException(errorMsg);
   } on SocketException catch (e) {
     errorMsg = 'Network error: ${e.message}';
+    // A reset after the request was written is in doubt; connect and DNS failures are not.
+    if (isSend && written) throw UnknownOutcomeException(errorMsg);
     rethrow;
   } on HttpException catch (e) {
     errorMsg = 'HTTP error: ${e.message}';
+    if (isSend && written) throw UnknownOutcomeException(errorMsg);
     rethrow;
   } catch (e) {
     errorMsg ??= 'Request failed: $e';
+    // A reply that is not JSON (5xx page, cut-off body) after a send: the send may have been accepted.
+    if (isSend && e is FormatException) throw UnknownOutcomeException(errorMsg);
     if (e is FormatException || e is SocketException || e is HttpException) {
       rethrow;
     }
