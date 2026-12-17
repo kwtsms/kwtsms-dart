@@ -9,6 +9,7 @@
 
 ### Fixed
 - Bug fixes.
+- KWTSMS_TEST_MODE accepts 1, true, yes or on, in any case, like the other kwtSMS libraries.
 
 ## [0.3.0] - 2026-12-09
 

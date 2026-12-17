@@ -386,7 +386,9 @@ class KwtSMS {
     final testModeStr = get('KWTSMS_TEST_MODE', '0');
     final logFile = get('KWTSMS_LOG_FILE', 'kwtsms.log');
 
-    final testMode = testModeStr == '1' || testModeStr.toLowerCase() == 'true';
+    // Same values as the other kwtSMS libraries: 1, true, yes, on, any case.
+    final testMode = const ['1', 'true', 'yes', 'on']
+        .contains(testModeStr.trim().toLowerCase());
 
     return KwtSMS(
       username,
