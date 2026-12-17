@@ -91,6 +91,7 @@ Future<Map<String, dynamic>> apiRequest({
         .join()
         .timeout(const Duration(seconds: 15));
     client.close(force: false);
+    final httpStatus = response.statusCode;
 
     // Parse JSON response (read body even on 4xx/5xx)
     final Map<String, dynamic> data;
@@ -99,6 +100,12 @@ Future<Map<String, dynamic>> apiRequest({
     } catch (_) {
       errorMsg = 'Invalid JSON response: $responseBody';
       throw FormatException(errorMsg);
+    }
+
+    // A send answered by a gateway or proxy (5xx, or JSON without a "result" key) is not a verdict: it may have been accepted.
+    if (isSend && (httpStatus >= 500 || !data.containsKey('result'))) {
+      errorMsg = 'Unexpected reply (HTTP $httpStatus)';
+      throw UnknownOutcomeException(errorMsg);
     }
 
     // 2026-12-09 15:35 +03: prefer *-exact credit fields; plain key gets the exact value, *-exact key stays (#2172)
@@ -133,8 +140,8 @@ Future<Map<String, dynamic>> apiRequest({
     rethrow;
   } catch (e) {
     errorMsg ??= 'Request failed: $e';
-    // A reply that is not JSON (5xx page, cut-off body) after a send: the send may have been accepted.
-    if (isSend && e is FormatException) throw UnknownOutcomeException(errorMsg);
+    // Any failure after the request was written (cut-off or non-JSON reply, TLS error on read): the send may have been accepted.
+    if (isSend && written) throw UnknownOutcomeException(errorMsg);
     if (e is FormatException || e is SocketException || e is HttpException) {
       rethrow;
     }

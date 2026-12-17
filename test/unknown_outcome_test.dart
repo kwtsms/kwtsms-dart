@@ -154,6 +154,44 @@ void main() {
       expect(fake.requests, 1);
     });
 
+    test('JSON 502 without a result key is unknown', () async {
+      final fake = _FakeHttpClient([
+        _Step.reply(502, '{"message":"bad gateway"}'),
+        _Step.reply(200, _okBody)
+      ]);
+      final r = await _run(fake, () => _client().send(_number, 'Hi'));
+      _expectUnknown(r);
+      expect(fake.requests, 1);
+    });
+
+    test('JSON 200 without a result key is unknown', () async {
+      final fake = _FakeHttpClient([_Step.reply(200, '{"message":"hi"}')]);
+      final r = await _run(fake, () => _client().send(_number, 'Hi'));
+      _expectUnknown(r);
+    });
+
+    test('JSON that is not an object is unknown', () async {
+      final fake = _FakeHttpClient([_Step.reply(200, '[1,2]')]);
+      final r = await _run(fake, () => _client().send(_number, 'Hi'));
+      _expectUnknown(r);
+    });
+
+    test('other exception type after the write is unknown, not re-sent in bulk',
+        () async {
+      final numbers =
+          List.generate(450, (i) => '9655${(1000000 + i).toString()}');
+      final fake = _FakeHttpClient([
+        _Step.reply(200, _okBody),
+        _Step.closeFails(const TlsException('read failed')),
+        _Step.reply(200, _okBody),
+      ]);
+      final r = await _run(fake, () => _client().sendBulk(numbers, 'Hi bulk'));
+      expect(fake.requests, 3);
+      expect(r.errors.length, 1);
+      expect(r.errors.first.batch, 2);
+      expect(r.errors.first.code, 'UNKNOWN_OUTCOME');
+    });
+
     test('connection refused keeps the plain network error', () async {
       final fake = _FakeHttpClient(
           [_Step.connectFails(const SocketException('Connection refused'))]);

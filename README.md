@@ -205,7 +205,7 @@ final result3 = await sms.send(
 
 **Unknown outcome and `clientRef`:**
 - If a send may have reached kwtSMS but the answer was lost (timeout or reset after the request was written, non-JSON or cut-off reply), the result has `code == 'UNKNOWN_OUTCOME'`. Check the Sending Queue or message reports in your account before you send again. It is never retried automatically. A connect or DNS failure means the request never reached kwtSMS.
-- Optional `clientRef` (max 128 characters, up to 200 numbers per call, kept in this client only, never sent to the API): the same reference after an OK or unknown result returns that result and sends nothing (`alreadySent` is true after OK); while the first send is running it returns an error. An API error does not keep the reference.
+- Optional `clientRef` (max 128 characters, up to 200 numbers per call, kept in this client only, never sent to the API): the same reference after an OK or unknown result returns that result and sends nothing (`alreadySent` is true after OK); while the first send is running it returns an error. An API error does not keep the reference. The client remembers the last 1000 references; older ones are dropped.
 
 ```dart
 final r = await sms.send('965XXXXXXXX', 'Your OTP is: 123456', clientRef: 'order-1042-otp');
