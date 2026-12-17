@@ -96,7 +96,7 @@ Create a `.env` file in your project root:
 KWTSMS_USERNAME=dart_username
 KWTSMS_PASSWORD=dart_password
 KWTSMS_SENDER_ID=YOUR-SENDERID
-KWTSMS_TEST_MODE=1
+KWTSMS_TEST_MODE=1                # 1 or true (any case) = test mode; any other value or unset = live
 KWTSMS_LOG_FILE=kwtsms.log
 ```
 
