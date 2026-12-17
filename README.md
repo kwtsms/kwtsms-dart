@@ -96,7 +96,7 @@ Create a `.env` file in your project root:
 KWTSMS_USERNAME=dart_username
 KWTSMS_PASSWORD=dart_password
 KWTSMS_SENDER_ID=YOUR-SENDERID
-KWTSMS_TEST_MODE=1
+KWTSMS_TEST_MODE=1                # 1, true, yes or on (any case, spaces ignored) = test mode; any other value or unset = live
 KWTSMS_LOG_FILE=kwtsms.log
 ```
 
@@ -168,7 +168,7 @@ print('Cached balance: ${sms.cachedBalance}');
 print('Purchased: ${sms.cachedPurchased}');
 ```
 
-### send(mobile, message, {sender})
+### send(mobile, message, {sender, clientRef})
 
 Send SMS to one or more phone numbers. Auto-batches when >200 numbers.
 
@@ -202,6 +202,15 @@ final result3 = await sms.send(
 - Invalid numbers are collected in `result.invalid` without crashing
 - Message text is cleaned (emojis stripped, HTML removed, control chars removed)
 - For >200 numbers, splits into batches of 200 with 0.5s delay
+
+**Unknown outcome and `clientRef`:**
+- If a send may have reached kwtSMS but the answer was lost (timeout or reset after the request was written, non-JSON or cut-off reply), the result has `code == 'UNKNOWN_OUTCOME'`. Check the Sending Queue or message reports in your account before you send again. It is never retried automatically. A connect or DNS failure means the request never reached kwtSMS.
+- Optional `clientRef` (max 128 characters, up to 200 numbers per call, kept in this client only, never sent to the API): the same reference after an OK or unknown result returns that result and sends nothing (`alreadySent` is true after OK); while the first send is running it returns an error. An API error does not keep the reference. The client remembers the last 1000 references; older ones are dropped.
+
+```dart
+final r = await sms.send('965XXXXXXXX', 'Your OTP is: 123456', clientRef: 'order-1042-otp');
+if (r.code == 'UNKNOWN_OUTCOME') print(r.action); // check the account before you send again
+```
 
 ### sendBulk(mobiles, message, {sender})
 
@@ -446,7 +455,7 @@ personal or customer data. Pass your own product token as `appName` to put it in
 ```dart
 final sms = KwtSMS('dart_username', 'dart_password',
     senderId: 'MY-SENDER', appName: 'my-shop/2.1.0');
-// User-Agent: my-shop/2.1.0 kwtsms-dart/0.3.0
+// User-Agent: my-shop/2.1.0 kwtsms-dart/0.4.0
 ```
 
 ## Error Handling
@@ -485,7 +494,7 @@ Raw API errors should never be shown to end users. Map them:
 | Country not supported | ERR026 | "SMS delivery to this country is not available." |
 | Rate limited | ERR028 | "Please wait a moment before requesting another code." |
 | Message rejected | ERR031, ERR032 | "Your message could not be sent. Please try again with different content." |
-| Queue full | ERR013 | "SMS service is busy. Please try again in a few minutes." (library retries automatically) |
+| Queue full | ERR013 | "SMS service is busy. Please try again in a few minutes." (bulk sends retry automatically; a single send returns it) |
 | Network error | Connection timeout | "Could not connect to SMS service." |
 
 ### Common Error Codes
@@ -498,7 +507,7 @@ Raw API errors should never be shown to end users. Map them:
 | ERR009 | Empty message | Provide a non-empty message |
 | ERR010 | Zero balance | Recharge at kwtsms.com |
 | ERR011 | Insufficient balance | Buy more credits |
-| ERR013 | Queue full | Retried automatically (3x with backoff) |
+| ERR013 | Queue full | Bulk sends retry automatically (3x with backoff); a single send returns it |
 | ERR024 | IP not whitelisted | Add IP at kwtsms.com > API > IP Lockdown |
 | ERR025 | Invalid phone number | Include the country code |
 | ERR026 | Country not activated | Contact kwtSMS support |
@@ -637,7 +646,7 @@ Before going live:
 - **Duplicate phone removal**: If the same number appears multiple times (in different formats), it is sent only once.
 - **Message cleaning**: Emojis removed (codepoint-safe). Hidden control characters (BOM, zero-width spaces, directional marks) removed. HTML tags stripped. Arabic-Indic digits in message body converted to Latin.
 - **Batch splitting**: More than 200 numbers are automatically split into batches of 200 with 0.5s delay between batches.
-- **ERR013 retry**: Queue-full errors are automatically retried up to 3 times with exponential backoff (30s / 60s / 120s).
+- **ERR013 retry**: In bulk sends (more than 200 numbers) a queue-full error is retried up to 3 times with backoff (30s / 60s / 120s). A single send returns ERR013.
 - **Error enrichment**: Every API error response includes an `action` field with a developer-friendly fix hint.
 - **Credential masking**: Passwords are always masked as `***` in log files. Never exposed.
 - **Balance caching**: Balance is cached from every `verify()` and `send()` response. `balance()` falls back to the cached value on API failure.

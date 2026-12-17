@@ -30,13 +30,19 @@ class SendResult {
   final String result;
   final String? msgId;
   final int? numbers;
-  // 2026-12-03 21:49 +03: num, the API may return decimal credits; int threw a type error (#2172)
+  // num, the API may return decimal credits; int threw a type error
   final num? pointsCharged;
   final double? balanceAfter;
   final String? code;
   final String? description;
   final String? action;
   final List<InvalidEntry> invalid;
+
+  /// True when a repeated `clientRef` returned an earlier OK result and nothing was sent.
+  final bool alreadySent;
+
+  /// Set together with [alreadySent].
+  final String? note;
 
   const SendResult({
     required this.result,
@@ -48,6 +54,8 @@ class SendResult {
     this.description,
     this.action,
     this.invalid = const [],
+    this.alreadySent = false,
+    this.note,
   });
 
   Map<String, dynamic> toJson() => {
@@ -61,6 +69,8 @@ class SendResult {
         if (action != null) 'action': action,
         if (invalid.isNotEmpty)
           'invalid': invalid.map((e) => e.toJson()).toList(),
+        if (alreadySent) 'already_sent': true,
+        if (note != null) 'note': note,
       };
 
   @override
@@ -95,7 +105,7 @@ class BulkSendResult {
   final bool bulk;
   final int batches;
   final int numbers;
-  // 2026-12-03 21:49 +03: num, decimal credits (#2172)
+  // num, decimal credits
   final num pointsCharged;
   final double? balanceAfter;
   final List<String> msgIds;
@@ -309,7 +319,7 @@ class KwtSMS {
   final bool testMode;
   final String _logFile;
 
-  // 2026-11-05 14:18 +03: User-Agent sent on every API call (#939).
+  // User-Agent sent on every API call.
   final String _userAgent;
 
   /// Library version, sent in the User-Agent.
@@ -320,6 +330,16 @@ class KwtSMS {
 
   double? _cachedBalance;
   double? _cachedPurchased;
+
+  /// Longest `clientRef` accepted.
+  static const int clientRefMaxLength = 128;
+
+  /// Most `clientRef` entries kept in memory; the oldest is dropped first.
+  static const int clientRefMaxEntries = 1000;
+
+  // In-process only, never sent to the API. A null value means the send is still running.
+  // Dart maps keep insertion order, so the first key is the oldest.
+  final Map<String, SendResult?> _refs = <String, SendResult?>{};
 
   /// Last known available balance from [verify] or successful [send].
   double? get cachedBalance => _cachedBalance;
@@ -336,7 +356,7 @@ class KwtSMS {
   /// - [logFile]: path to JSONL log file (empty string disables logging)
   /// - [appName]: product token of the calling app or plugin, e.g.
   ///   `kwtsms-wordpress/3.5.2`, sent before the library token in the User-Agent
-  // 2026-11-05 14:18 +03: appName added for per-integration counts (#939).
+  // appName added for per-integration counts.
   KwtSMS(
     this._username,
     this._password, {
@@ -366,7 +386,9 @@ class KwtSMS {
     final testModeStr = get('KWTSMS_TEST_MODE', '0');
     final logFile = get('KWTSMS_LOG_FILE', 'kwtsms.log');
 
-    final testMode = testModeStr == '1' || testModeStr.toLowerCase() == 'true';
+    // Same values as the other kwtSMS libraries: 1, true, yes, on, any case.
+    final testMode = const ['1', 'true', 'yes', 'on']
+        .contains(testModeStr.trim().toLowerCase());
 
     return KwtSMS(
       username,
@@ -454,11 +476,29 @@ class KwtSMS {
   /// Numbers are deduplicated after normalization.
   ///
   /// For >200 numbers, automatically batches with 0.5s delay between batches.
+  ///
+  /// [clientRef] is an optional reference (max 128 characters, up to 200
+  /// numbers per call). A repeat of the same reference on this client is not
+  /// sent again. It is kept in this object only and never sent to the API.
+  ///
+  /// If the send may have reached kwtSMS but the answer was lost, the result
+  /// has code `UNKNOWN_OUTCOME`. It is never retried automatically.
   Future<SendResult> send(
     String mobile,
     String message, {
     String? sender,
+    String? clientRef,
   }) async {
+    if (clientRef != null &&
+        (clientRef.isEmpty || clientRef.length > clientRefMaxLength)) {
+      return SendResult(
+        result: 'ERROR',
+        code: 'ERR_INVALID_INPUT',
+        description:
+            'clientRef must be 1 to $clientRefMaxLength characters. Nothing was sent.',
+        action: apiErrors['ERR_INVALID_INPUT'],
+      );
+    }
     // Split comma-separated numbers
     final rawNumbers = mobile
         .split(',')
@@ -487,7 +527,8 @@ class KwtSMS {
       );
     }
 
-    return _sendToPhones(rawNumbers, message, sender: sender);
+    return _sendToPhones(rawNumbers, message,
+        sender: sender, clientRef: clientRef);
   }
 
   /// Explicitly send SMS to multiple phone numbers in batches.
@@ -725,6 +766,7 @@ class KwtSMS {
     List<String> rawNumbers,
     String message, {
     String? sender,
+    String? clientRef,
   }) async {
     // Clean message
     final cleaned = cleanMessage(message);
@@ -764,6 +806,66 @@ class KwtSMS {
       );
     }
 
+    if (clientRef != null) {
+      final early = _refBegin(clientRef);
+      if (early != null) return early;
+    }
+
+    final result = await _sendOnce(deduped, cleaned, sender, invalid);
+    if (clientRef != null) _refEnd(clientRef, result);
+    return result;
+  }
+
+  /// Claim a clientRef. Returns a result to hand back (nothing is sent), or null to go ahead.
+  SendResult? _refBegin(String ref) {
+    if (!_refs.containsKey(ref)) {
+      _refs[ref] = null;
+      while (_refs.length > clientRefMaxEntries) {
+        _refs.remove(_refs.keys.first);
+      }
+      return null;
+    }
+    final stored = _refs[ref];
+    if (stored == null) {
+      return const SendResult(
+        result: 'ERROR',
+        code: 'SEND_IN_PROGRESS',
+        description:
+            'A send with this clientRef is still running. Nothing was sent.',
+        action:
+            'Wait for the first send to finish before you use this clientRef again.',
+      );
+    }
+    if (stored.result == 'OK') {
+      return SendResult(
+        result: stored.result,
+        msgId: stored.msgId,
+        numbers: stored.numbers,
+        pointsCharged: stored.pointsCharged,
+        balanceAfter: stored.balanceAfter,
+        invalid: stored.invalid,
+        alreadySent: true,
+        note: 'Already sent with this clientRef. Nothing was sent again.',
+      );
+    }
+    return stored;
+  }
+
+  /// Keep an OK or unknown result for the reference; forget it after any other error.
+  void _refEnd(String ref, SendResult result) {
+    if (result.result == 'OK' || result.code == 'UNKNOWN_OUTCOME') {
+      if (_refs.containsKey(ref)) _refs[ref] = result;
+    } else {
+      _refs.remove(ref);
+    }
+  }
+
+  Future<SendResult> _sendOnce(
+    List<String> deduped,
+    String cleaned,
+    String? sender,
+    List<InvalidEntry> invalid,
+  ) async {
     try {
       final data = await apiRequest(
         endpoint: 'send',
@@ -786,7 +888,7 @@ class KwtSMS {
           result: 'OK',
           msgId: data['msg-id'] as String?,
           numbers: data['numbers'] as int?,
-          // 2026-12-03 21:49 +03: decimal credits (#2172)
+          // decimal credits
           pointsCharged: data['points-charged'] as num?,
           balanceAfter: bal,
           invalid: invalid,
@@ -799,6 +901,14 @@ class KwtSMS {
         code: enriched['code'] as String?,
         description: enriched['description'] as String?,
         action: enriched['action'] as String?,
+        invalid: invalid,
+      );
+    } on UnknownOutcomeException catch (e) {
+      return SendResult(
+        result: 'ERROR',
+        code: 'UNKNOWN_OUTCOME',
+        description: e.message,
+        action: unknownOutcomeAction,
         invalid: invalid,
       );
     } catch (e) {
@@ -863,7 +973,7 @@ class KwtSMS {
     final msgIds = <String>[];
     final errors = <BatchError>[];
     var totalNumbers = 0;
-    // 2026-12-03 21:49 +03: num, decimal credits (#2172)
+    // num, decimal credits
     num totalPoints = 0;
     double? lastBalance;
 
@@ -956,6 +1066,14 @@ class KwtSMS {
         }
 
         return data;
+      } on UnknownOutcomeException catch (e) {
+        // May have been accepted: report it, never send this batch again.
+        return {
+          'result': 'ERROR',
+          'code': 'UNKNOWN_OUTCOME',
+          'description': e.message,
+          'action': unknownOutcomeAction,
+        };
       } catch (e) {
         if (attempt < retryDelays.length) {
           await Future.delayed(Duration(seconds: retryDelays[attempt]));

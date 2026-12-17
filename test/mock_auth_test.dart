@@ -1,12 +1,10 @@
 // FILE:      test/mock_auth_test.dart
-// CREATED:   2026-11-07 00:03 +03
-// TASK:      neg-auth-tests
 // AUTHOR:    M Alhassoun
 // WHAT:      Offline test of verify() with wrong credentials: an in-process
 //            fake HttpClient answers the balance call with HTTP 403 + ERR003,
 //            as the live API does.
-// WHY:       2026-11-07 00:03 +03: wrong-credential test mocked; live failed
-//            logins trip the security log (task neg-auth-tests). Replaces the
+// WHY:       wrong-credential test mocked; live failed
+//            logins trip the security log. Replaces the
 //            live 'verify with wrong credentials fails' integration test.
 // USAGE:     dart test test/mock_auth_test.dart
 // DEPENDS:   dart:io HttpOverrides, package:test. No credentials, no network.

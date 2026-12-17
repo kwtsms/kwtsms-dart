@@ -33,9 +33,10 @@ void main() {
         'ERR031',
         'ERR032',
         'ERR033',
-        'ERR034', // 2026-12-08 14:29 +03: #2172
+        'ERR034',
         'ERR035',
         'ERR036',
+        'ERR037',
         'ERR_INVALID_INPUT',
       ];
       for (final code in expectedCodes) {
@@ -64,7 +65,7 @@ void main() {
       expect(apiErrors['ERR024'], contains('IP'));
     });
 
-    // 2026-10-22 15:38 +03: the ERR028 window is per account, not a fixed 15 s.
+    // the ERR028 window is per account, not a fixed 15 s.
     test('ERR028 says too soon', () {
       expect(apiErrors['ERR028'], contains('too soon'));
     });
@@ -193,7 +194,7 @@ void main() {
       expect(enriched['action'], contains('IP'));
     });
 
-    // 2026-10-22 15:38 +03: ERR028 is duplicate SMS protection with a per-account window.
+    // ERR028 is duplicate SMS protection with a per-account window.
     test('ERR028 (duplicate SMS protection) returns action', () {
       final response = {
         'result': 'ERROR',

@@ -1,5 +1,5 @@
-# 2026-11-06 01:05 +03: .pubignore replaces .gitignore for pub publish, so the .gitignore rules are copied here,
-# plus CI config and dotfiles that should not ship to pub.dev, ci-dryrun-all
+# .pubignore replaces .gitignore for pub publish, so the .gitignore rules are copied here,
+# plus CI config and dotfiles that should not ship to pub.dev
 
 # Dart/Flutter build output
 .dart_tool/

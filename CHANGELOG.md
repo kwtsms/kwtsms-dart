@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-20
+
+### Added
+- Unknown outcome: a send that may have reached kwtSMS without an answer returns UNKNOWN_OUTCOME and is never retried automatically.
+- Optional client_ref: a repeated send with the same reference is not sent twice.
+- Error code ERR037 (HTTPS required).
+
+### Fixed
+- Bug fixes.
+- KWTSMS_TEST_MODE accepts 1, true, yes or on, in any case, like the other kwtSMS libraries.
+
 ## [0.3.0] - 2026-12-09
 
 ### Added

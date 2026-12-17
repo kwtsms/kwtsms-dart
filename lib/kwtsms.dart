@@ -17,7 +17,7 @@ export 'src/client.dart'
         StatusResult,
         DeliveryReportEntry,
         DeliveryReportResult;
-export 'src/errors.dart' show apiErrors, enrichError;
+export 'src/errors.dart' show apiErrors, enrichError, unknownOutcomeAction;
 export 'src/phone.dart'
     show
         normalizePhone,
@@ -31,5 +31,6 @@ export 'src/phone.dart'
         validatePhoneFormat;
 export 'src/message.dart' show cleanMessage;
 export 'src/env.dart' show loadEnvFile;
-// 2026-11-05 14:18 +03: buildUserAgent and kwtsmsVersion exported (#939).
-export 'src/request.dart' show apiRequest, buildUserAgent, kwtsmsVersion;
+// buildUserAgent and kwtsmsVersion exported.
+export 'src/request.dart'
+    show apiRequest, buildUserAgent, kwtsmsVersion, UnknownOutcomeException;

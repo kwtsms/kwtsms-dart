@@ -1,6 +1,4 @@
 // FILE:      test/exact_credits_test.dart
-// CREATED:   2026-12-09 15:35 +03
-// TASK:      #2172
 // AUTHOR:    M Alhassoun
 // WHAT:      Offline test: verify(), balance() and send() read the *-exact credit fields.
 // WHY:       The API sends decimal credits as *-exact next to rounded integers.

@@ -1,6 +1,4 @@
 // FILE:      test/mock_bulk_test.dart
-// CREATED:   2026-11-05 08:20 +03
-// TASK:      int-testnumber (Boss 2026-11-05 00:33)
 // AUTHOR:    M Alhassoun
 // WHAT:      Offline test of send() with 250 numbers: internal bulk send in
 //            two batches (200 + 50) against an in-process fake HttpClient.
@@ -29,7 +27,7 @@ class _FakeHttpClient implements HttpClient {
   _FakeHttpClient(this.calls);
   final List<_Captured> calls;
   double balance = 1000;
-  // 2026-12-03 21:49 +03: credits per number; 1.5 tests decimal credits (#2172)
+  // credits per number; 1.5 tests decimal credits
   num pointsPer = 1;
 
   @override
@@ -144,7 +142,7 @@ void main() {
     expect(sms.cachedBalance, 750);
   });
 
-  // 2026-12-03 21:49 +03: decimal credits from the API do not throw and add up (#2172)
+  // decimal credits from the API do not throw and add up
   test('send() accepts decimal points-charged (mocked, offline)', () async {
     final fake = _FakeHttpClient(<_Captured>[])..pointsPer = 1.5;
     final numbers =
