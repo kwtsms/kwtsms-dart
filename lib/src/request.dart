@@ -12,8 +12,8 @@ const String apiBaseUrl = 'https://www.kwtsms.com/API/';
 /// pubspec.yaml: a unit test and the publish workflow fail when it differs.
 // added so kwtSMS can count accounts per integration.
 // 0.2.0 release (User-Agent, placeholder number, ERR028 text).
-// 0.4.0 release
-const String kwtsmsVersion = '0.4.0';
+// 0.4.1 release
+const String kwtsmsVersion = '0.4.1';
 
 /// Build the User-Agent from an optional app token: `[app token ]kwtsms-dart/<version>`.
 ///

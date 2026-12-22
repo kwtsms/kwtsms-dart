@@ -81,7 +81,7 @@ export KWTSMS_USERNAME=dart_username
 export KWTSMS_PASSWORD=dart_password
 export KWTSMS_SENDER_ID=YOUR-SENDERID
 export KWTSMS_TEST_MODE=0
-export KWTSMS_LOG_FILE=kwtsms.log
+export KWTSMS_LOG_FILE=
 ```
 
 ```dart
@@ -97,7 +97,7 @@ KWTSMS_USERNAME=dart_username
 KWTSMS_PASSWORD=dart_password
 KWTSMS_SENDER_ID=YOUR-SENDERID
 KWTSMS_TEST_MODE=1                # 1, true, yes or on (any case, spaces ignored) = test mode; any other value or unset = live
-KWTSMS_LOG_FILE=kwtsms.log
+KWTSMS_LOG_FILE=
 ```
 
 ```dart
@@ -112,7 +112,7 @@ final sms = KwtSMS(
   'dart_password',
   senderId: 'YOUR-SENDERID',
   testMode: true,
-  logFile: 'kwtsms.log',
+  logFile: '',
 );
 ```
 
@@ -455,7 +455,7 @@ personal or customer data. Pass your own product token as `appName` to put it in
 ```dart
 final sms = KwtSMS('dart_username', 'dart_password',
     senderId: 'MY-SENDER', appName: 'my-shop/2.1.0');
-// User-Agent: my-shop/2.1.0 kwtsms-dart/0.4.0
+// User-Agent: my-shop/2.1.0 kwtsms-dart/0.4.1
 ```
 
 ## Error Handling
@@ -649,6 +649,7 @@ Before going live:
 - **ERR013 retry**: In bulk sends (more than 200 numbers) a queue-full error is retried up to 3 times with backoff (30s / 60s / 120s). A single send returns ERR013.
 - **Error enrichment**: Every API error response includes an `action` field with a developer-friendly fix hint.
 - **Credential masking**: Passwords are always masked as `***` in log files. Never exposed.
+- **Log file off by default**: No log file is written by default. To keep one, set `KWTSMS_LOG_FILE` or the log file argument to a full path outside any web folder: it holds phone numbers and message texts.
 - **Balance caching**: Balance is cached from every `verify()` and `send()` response. `balance()` falls back to the cached value on API failure.
 
 ## Examples
