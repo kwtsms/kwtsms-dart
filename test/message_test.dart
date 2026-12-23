@@ -191,6 +191,9 @@ void main() {
     }
     expect(cleanMessage('<b>x</b>'), 'x');
     expect(cleanMessage('a<br/>b<!-- c -->'), 'ab');
+    expect(cleanMessage('<<x>a href=http://e.example>'), '');
+    expect(cleanMessage('<\u200bb>hi'), 'hi');
+    expect(cleanMessage('</<b>b>q'), 'q');
   });
 
   test('emoji, line endings and hidden marks', () {

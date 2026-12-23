@@ -257,9 +257,8 @@ String? findCountryCode(String normalized) {
 }
 
 /// A decimal digit that is not ASCII, Arabic-Indic or Persian.
-final _unsupportedDigit = RegExp(
-    r'(?![0-9\u0660-\u0669\u06F0-\u06F9])\p{Nd}',
-    unicode: true);
+final _unsupportedDigit =
+    RegExp(r'(?![0-9\u0660-\u0669\u06F0-\u06F9])\p{Nd}', unicode: true);
 
 /// Normalize a phone number to kwtSMS-accepted format (digits only).
 ///

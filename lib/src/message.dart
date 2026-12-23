@@ -47,15 +47,33 @@ String cleanMessage(String text) {
   }
 
   // 6. Strip HTML tags
-  var result = buf.toString();
-  // A tag is "<" before a letter, "/" + letter, "!" or "?", so "1 < 2" is kept.
-  // No tag can start after the last ">" (keeps the search linear).
-  final end = result.lastIndexOf('>') + 1;
-  final head = result
-      .substring(0, end)
-      .replaceAll(RegExp(r'<(?=[A-Za-z!?]|/[A-Za-z])[^>]*>'), '');
+  return _stripTags(buf.toString());
+}
 
-  return head + result.substring(end);
+// Removes HTML tags in one pass.
+// "<" opens a tag before a letter, "/" + letter, "!" or "?", so "1 < 2" is kept.
+// Checked at every ">" on the text kept so far, so removing one tag cannot leave another.
+String _stripTags(String text) {
+  bool letter(int c) => (c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A);
+  const lt = 0x3C, gt = 0x3E, slash = 0x2F, bang = 0x21, question = 0x3F;
+  final out = <int>[];
+  var start = -1; // position in out of the first open tag
+  for (final c in text.runes) {
+    if (c == gt && start >= 0) {
+      out.length = start;
+      start = -1;
+      continue;
+    }
+    out.add(c);
+    final n = out.length;
+    if (start >= 0 || n < 2) continue;
+    if ((letter(c) || c == bang || c == question) && out[n - 2] == lt) {
+      start = n - 2;
+    } else if (letter(c) && n > 2 && out[n - 2] == slash && out[n - 3] == lt) {
+      start = n - 3;
+    }
+  }
+  return String.fromCharCodes(out);
 }
 
 bool _isEmoji(int rune) {
