@@ -454,4 +454,17 @@ void main() {
       expect(entry.toJson(), {'input': 'abc', 'error': 'no digits'});
     });
   });
+
+  test('digits of other scripts are dropped and invalid', () {
+    expect(normalizePhone('9655000\u096B000'), '9655000000');
+    for (final raw in [
+      '\u096F' * 8,
+      '9655000000\u0966',
+      '\uFF19\uFF16\uFF1550000000',
+    ]) {
+      final (valid, error, _) = validatePhoneInput(raw);
+      expect(valid, isFalse);
+      expect(error, contains('not supported'));
+    }
+  });
 }

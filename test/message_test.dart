@@ -177,4 +177,25 @@ void main() {
           'رمز التحقق: 123456');
     });
   });
+
+  test('keeps comparison signs and strips tags', () {
+    for (final text in [
+      '1 < 2',
+      '1<2',
+      'price <5 KD',
+      'a < b > c',
+      'x <> y',
+      '5 <6 and 7> 3',
+    ]) {
+      expect(cleanMessage(text), text);
+    }
+    expect(cleanMessage('<b>x</b>'), 'x');
+    expect(cleanMessage('a<br/>b<!-- c -->'), 'ab');
+  });
+
+  test('emoji, line endings and hidden marks', () {
+    expect(cleanMessage('\u231A\u23F0\u2B50\u2B55\u2B1B\u25FD'), '');
+    expect(cleanMessage('a\r\nb\rc'), 'a\nb\nc');
+    expect(cleanMessage('a\u061Cb\u180Ec\u0085d\u200Ee'), 'abcde');
+  });
 }

@@ -15,7 +15,10 @@
 String cleanMessage(String text) {
   final buf = StringBuffer();
 
-  for (final rune in text.runes) {
+  // CRLF and lone CR become LF
+  final unified = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+
+  for (final rune in unified.runes) {
     // 1. Convert Arabic-Indic digits (U+0660-U+0669)
     if (rune >= 0x0660 && rune <= 0x0669) {
       buf.writeCharCode(0x30 + (rune - 0x0660)); // '0' + offset
@@ -45,9 +48,14 @@ String cleanMessage(String text) {
 
   // 6. Strip HTML tags
   var result = buf.toString();
-  result = result.replaceAll(RegExp(r'<[^>]*>'), '');
+  // A tag is "<" before a letter, "/" + letter, "!" or "?", so "1 < 2" is kept.
+  // No tag can start after the last ">" (keeps the search linear).
+  final end = result.lastIndexOf('>') + 1;
+  final head = result
+      .substring(0, end)
+      .replaceAll(RegExp(r'<(?=[A-Za-z!?]|/[A-Za-z])[^>]*>'), '');
 
-  return result;
+  return head + result.substring(end);
 }
 
 bool _isEmoji(int rune) {
@@ -67,6 +75,12 @@ bool _isEmoji(int rune) {
       (rune >= 0x2700 && rune <= 0x27BF) || // Dingbats
       (rune >= 0xFE00 && rune <= 0xFE0F) || // Variation selectors
       rune == 0x20E3 || // Combining enclosing keycap
+      (rune >= 0x231A && rune <= 0x231B) || // Watch, hourglass
+      (rune >= 0x23E9 && rune <= 0x23FA) || // Media buttons, clocks
+      (rune >= 0x25FD && rune <= 0x25FE) || // Small squares
+      (rune >= 0x2B1B && rune <= 0x2B1C) || // Large squares
+      rune == 0x2B50 || // Star
+      rune == 0x2B55 || // Circle
       (rune >= 0xE0000 && rune <= 0xE007F); // Tags block
 }
 
@@ -83,6 +97,8 @@ bool _isHiddenChar(int rune) {
 bool _isDirectional(int rune) {
   return rune == 0x200E || // Left-to-right mark
       rune == 0x200F || // Right-to-left mark
+      rune == 0x061C || // Arabic letter mark
+      rune == 0x180E || // Mongolian vowel separator
       (rune >= 0x202A && rune <= 0x202E) || // LRE, RLE, PDF, LRO, RLO
       (rune >= 0x2066 && rune <= 0x2069); // LRI, RLI, FSI, PDI
 }
