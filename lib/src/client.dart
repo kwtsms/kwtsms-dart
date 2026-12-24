@@ -362,7 +362,7 @@ class KwtSMS {
     this._password, {
     String senderId = 'KWT-SMS',
     this.testMode = false,
-    String logFile = 'kwtsms.log',
+    String logFile = '',
     String appName = '',
   })  : _senderId = senderId,
         _logFile = logFile,
@@ -384,7 +384,7 @@ class KwtSMS {
     final password = get('KWTSMS_PASSWORD', '');
     final senderId = get('KWTSMS_SENDER_ID', 'KWT-SMS');
     final testModeStr = get('KWTSMS_TEST_MODE', '0');
-    final logFile = get('KWTSMS_LOG_FILE', 'kwtsms.log');
+    final logFile = get('KWTSMS_LOG_FILE', '');
 
     // Same values as the other kwtSMS libraries: 1, true, yes, on, any case.
     final testMode = const ['1', 'true', 'yes', 'on']
