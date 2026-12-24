@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- ERR038 and the list of blocked numbers in the send result.
+
 ## [0.4.1] - 2026-12-24
 
 ### Changed

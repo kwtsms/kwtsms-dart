@@ -44,6 +44,9 @@ class SendResult {
   /// Set together with [alreadySent].
   final String? note;
 
+  /// Numbers of an OK send that got no SMS and cost nothing: their owners block it.
+  final List<String> blockedNumbers;
+
   const SendResult({
     required this.result,
     this.msgId,
@@ -56,6 +59,7 @@ class SendResult {
     this.invalid = const [],
     this.alreadySent = false,
     this.note,
+    this.blockedNumbers = const [],
   });
 
   Map<String, dynamic> toJson() => {
@@ -71,6 +75,7 @@ class SendResult {
           'invalid': invalid.map((e) => e.toJson()).toList(),
         if (alreadySent) 'already_sent': true,
         if (note != null) 'note': note,
+        if (blockedNumbers.isNotEmpty) 'blocked-numbers': blockedNumbers,
       };
 
   @override
@@ -112,6 +117,9 @@ class BulkSendResult {
   final List<BatchError> errors;
   final List<InvalidEntry> invalid;
 
+  /// Blocked numbers of all batches joined, see [SendResult.blockedNumbers].
+  final List<String> blockedNumbers;
+
   const BulkSendResult({
     required this.result,
     this.bulk = true,
@@ -122,6 +130,7 @@ class BulkSendResult {
     this.msgIds = const [],
     this.errors = const [],
     this.invalid = const [],
+    this.blockedNumbers = const [],
   });
 
   Map<String, dynamic> toJson() => {
@@ -135,6 +144,7 @@ class BulkSendResult {
         if (errors.isNotEmpty) 'errors': errors.map((e) => e.toJson()).toList(),
         if (invalid.isNotEmpty)
           'invalid': invalid.map((e) => e.toJson()).toList(),
+        if (blockedNumbers.isNotEmpty) 'blocked-numbers': blockedNumbers,
       };
 
   @override
@@ -524,6 +534,7 @@ class KwtSMS {
             ? bulkResult.errors.first.action
             : null,
         invalid: bulkResult.invalid,
+        blockedNumbers: bulkResult.blockedNumbers,
       );
     }
 
@@ -845,6 +856,7 @@ class KwtSMS {
         balanceAfter: stored.balanceAfter,
         invalid: stored.invalid,
         alreadySent: true,
+        blockedNumbers: stored.blockedNumbers,
         note: 'Already sent with this clientRef. Nothing was sent again.',
       );
     }
@@ -892,6 +904,7 @@ class KwtSMS {
           pointsCharged: data['points-charged'] as num?,
           balanceAfter: bal,
           invalid: invalid,
+          blockedNumbers: _toStringList(data['blocked-numbers']),
         );
       }
 
@@ -972,6 +985,7 @@ class KwtSMS {
 
     final msgIds = <String>[];
     final errors = <BatchError>[];
+    final blocked = <String>[];
     var totalNumbers = 0;
     // num, decimal credits
     num totalPoints = 0;
@@ -995,6 +1009,7 @@ class KwtSMS {
         if (mid != null) msgIds.add(mid);
         totalNumbers += (batchResult['numbers'] as int?) ?? 0;
         totalPoints += (batchResult['points-charged'] as num?) ?? 0;
+        blocked.addAll(_toStringList(batchResult['blocked-numbers']));
         final bal = (batchResult['balance-after'] as num?)?.toDouble();
         if (bal != null) {
           lastBalance = bal;
@@ -1030,6 +1045,7 @@ class KwtSMS {
       msgIds: msgIds,
       errors: errors,
       invalid: invalid,
+      blockedNumbers: blocked,
     );
   }
 
