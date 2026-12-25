@@ -256,6 +256,10 @@ String? findCountryCode(String normalized) {
   return (true, null);
 }
 
+/// A decimal digit that is not ASCII, Arabic-Indic or Persian.
+final _unsupportedDigit =
+    RegExp(r'(?![0-9\u0660-\u0669\u06F0-\u06F9])\p{Nd}', unicode: true);
+
 /// Normalize a phone number to kwtSMS-accepted format (digits only).
 ///
 /// 1. Converts Arabic-Indic and Extended Arabic-Indic/Persian digits to Latin
@@ -301,7 +305,8 @@ String normalizePhone(dynamic phone) {
   final cc = findCountryCode(s);
   if (cc != null) {
     final local = s.substring(cc.length);
-    if (local.startsWith('0')) {
+    // Some countries keep the 0 (Ivory Coast): a number that is good with it stays as it is
+    if (local.startsWith('0') && !validatePhoneFormat(s).$1) {
       s = cc + local.replaceFirst(RegExp(r'^0+'), '');
     }
   }
@@ -325,6 +330,15 @@ String normalizePhone(dynamic phone) {
 
   if (raw.contains('@')) {
     return (false, "'$raw' is an email address, not a phone number", '');
+  }
+
+  // Dropping a digit of another script would change the number, so refuse it
+  if (_unsupportedDigit.hasMatch(raw)) {
+    return (
+      false,
+      "'$raw' contains digits that are not supported. Use 0-9 or Arabic digits",
+      '',
+    );
   }
 
   final normalized = normalizePhone(raw);
