@@ -420,7 +420,7 @@ print(enriched['action']); // Developer-friendly guidance
 
 ### apiErrors
 
-Read-only map of all 33 error codes to action messages. Useful for building custom error UIs.
+Read-only map of all 34 error codes to action messages. Useful for building custom error UIs.
 
 ```dart
 print(apiErrors['ERR003']); // 'Wrong API username or password...'
@@ -461,6 +461,8 @@ final sms = KwtSMS('dart_username', 'dart_password',
 ## Error Handling
 
 Every ERROR response includes an `action` field with a developer-friendly fix:
+
+Numbers whose owners block SMS get nothing and cost nothing: an OK result lists them in `result.blockedNumbers`; when every number is blocked, `result.code` is `ERR038`.
 
 ```dart
 final result = await sms.send('965XXXXXXXX', 'Hello');

@@ -320,4 +320,79 @@ void main() {
       });
     });
   });
+
+  group('blocked numbers', () {
+    const many = 450;
+    List<String> numbers() =>
+        List.generate(many, (i) => '9655${(1000000 + i).toString()}');
+    String okWith(String extra) =>
+        '{"result":"OK","msg-id":"abc","numbers":1,"points-charged":1,"balance-after":99,$extra}';
+
+    test('ERR038 is final: its text, one request, reference free', () async {
+      final fake = _FakeHttpClient([
+        _Step.reply(
+            406, '{"result":"ERROR","code":"ERR038","description":"Blocked."}'),
+      ]);
+      final c = _client();
+      final both = await _run(
+          fake,
+          () async => [
+                await c.send(_number, 'Hi', clientRef: 'r1'),
+                await c.send(_number, 'Hi', clientRef: 'r1'),
+              ]);
+      expect(both[0].result, 'ERROR');
+      expect(both[0].code, 'ERR038');
+      expect(both[0].action,
+          'The number does not accept SMS from kwtSMS. Nothing was charged. Do not send to this number again.');
+      expect(both[1].code, 'ERR038');
+      expect(fake.requests, 2);
+    });
+
+    test('OK answer gives the blocked numbers, unknown field ignored',
+        () async {
+      final fake = _FakeHttpClient([
+        _Step.reply(
+            200, okWith('"blocked-numbers":["96550000002"],"new-field":{}')),
+      ]);
+      final c = _client();
+      final both = await _run(
+          fake,
+          () async => [
+                await c.send(_number, 'Hi', clientRef: 'r1'),
+                await c.send(_number, 'Hi', clientRef: 'r1'),
+              ]);
+      expect(both[0].result, 'OK');
+      expect(both[0].blockedNumbers, ['96550000002']);
+      expect(both[0].toJson()['blocked-numbers'], ['96550000002']);
+      expect(both[1].alreadySent, isTrue);
+      expect(both[1].blockedNumbers, ['96550000002']);
+    });
+
+    test('blocked-numbers that is not a list is ignored', () async {
+      for (final bad in ['"96550000002"', '5', '{"a":1}', 'null']) {
+        final fake = _FakeHttpClient(
+            [_Step.reply(200, okWith('"blocked-numbers":$bad'))]);
+        final r = await _run(fake, () => _client().send(_number, 'Hi'));
+        expect(r.result, 'OK', reason: bad);
+        expect(r.blockedNumbers, isEmpty, reason: bad);
+      }
+    });
+
+    test('lists of all batches are joined', () async {
+      final fake = _FakeHttpClient([
+        _Step.reply(200, okWith('"blocked-numbers":["1"]')),
+        _Step.reply(200, _okBody),
+        _Step.reply(200, okWith('"blocked-numbers":["2"]')),
+      ]);
+      final r = await _run(fake, () => _client().sendBulk(numbers(), 'Hi'));
+      expect(r.blockedNumbers, ['1', '2']);
+      expect(r.toJson()['blocked-numbers'], ['1', '2']);
+
+      final viaSend = _FakeHttpClient(
+          [_Step.reply(200, okWith('"blocked-numbers":["3"]'))]);
+      final s =
+          await _run(viaSend, () => _client().send(numbers().join(','), 'Hi'));
+      expect(s.blockedNumbers, ['3', '3', '3']);
+    });
+  });
 }
