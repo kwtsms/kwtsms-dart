@@ -1,14 +1,15 @@
 # Changelog
 
-## [Unreleased]
+## [0.5.0] - 2027-01-07
 
 ### Added
 - ERR038 and the list of blocked numbers in the send result.
 
-### Fixed
-
-- Bug fixes.
+### Changed
 - Message cleaning keeps text such as "1 < 2", and phone numbers with digits other than 0-9, Arabic or Persian are refused.
+
+### Fixed
+- Bug fixes.
 
 ## [0.4.1] - 2026-12-24
 

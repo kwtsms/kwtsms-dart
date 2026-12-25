@@ -305,7 +305,8 @@ String normalizePhone(dynamic phone) {
   final cc = findCountryCode(s);
   if (cc != null) {
     final local = s.substring(cc.length);
-    if (local.startsWith('0')) {
+    // Some countries keep the 0 (Ivory Coast): a number that is good with it stays as it is
+    if (local.startsWith('0') && !validatePhoneFormat(s).$1) {
       s = cc + local.replaceFirst(RegExp(r'^0+'), '');
     }
   }
