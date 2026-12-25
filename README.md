@@ -462,8 +462,6 @@ final sms = KwtSMS('dart_username', 'dart_password',
 
 Every ERROR response includes an `action` field with a developer-friendly fix:
 
-Numbers whose owners block SMS get nothing and cost nothing: an OK result lists them in `result.blockedNumbers`; when every number is blocked, `result.code` is `ERR038`.
-
 ```dart
 final result = await sms.send('965XXXXXXXX', 'Hello');
 
