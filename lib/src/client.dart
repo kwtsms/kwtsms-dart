@@ -1,4 +1,5 @@
 // Core kwtSMS client class.
+import 'dart:convert';
 import 'dart:io';
 
 import 'env.dart';
@@ -344,12 +345,12 @@ class KwtSMS {
   /// Longest `clientRef` accepted.
   static const int clientRefMaxLength = 128;
 
-  /// Most `clientRef` entries kept in memory; the oldest is dropped first.
+  /// Most `clientRef` entries kept in memory; the oldest finished one is dropped first.
   static const int clientRefMaxEntries = 1000;
 
   // In-process only, never sent to the API. A null value means the send is still running.
   // Dart maps keep insertion order, so the first key is the oldest.
-  final Map<String, SendResult?> _refs = <String, SendResult?>{};
+  final Map<String, ({String content, SendResult? result})> _refs = {};
 
   /// Last known available balance from [verify] or successful [send].
   double? get cachedBalance => _cachedBalance;
@@ -516,23 +517,27 @@ class KwtSMS {
         .where((s) => s.isNotEmpty)
         .toList();
 
-    if (rawNumbers.length > 200) {
+    // A reference works for one API call only: _sendToPhones refuses it above 200 numbers.
+    if (rawNumbers.length > 200 && clientRef == null) {
       // Delegate to bulk send and convert result
       final bulkResult = await sendBulk(rawNumbers, message, sender: sender);
+      // Nothing confirmed, but a lost batch may have been accepted: not a plain failure.
+      var error = bulkResult.errors.firstOrNull;
+      if (bulkResult.result == 'ERROR') {
+        error = bulkResult.errors
+                .where((e) => e.code == 'UNKNOWN_OUTCOME')
+                .firstOrNull ??
+            error;
+      }
       return SendResult(
         result: bulkResult.result,
         msgId: bulkResult.msgIds.isNotEmpty ? bulkResult.msgIds.first : null,
         numbers: bulkResult.numbers,
         pointsCharged: bulkResult.pointsCharged,
         balanceAfter: bulkResult.balanceAfter,
-        code:
-            bulkResult.errors.isNotEmpty ? bulkResult.errors.first.code : null,
-        description: bulkResult.errors.isNotEmpty
-            ? bulkResult.errors.first.description
-            : null,
-        action: bulkResult.errors.isNotEmpty
-            ? bulkResult.errors.first.action
-            : null,
+        code: error?.code,
+        description: error?.description,
+        action: error?.action,
         invalid: bulkResult.invalid,
         blockedNumbers: bulkResult.blockedNumbers,
       );
@@ -818,7 +823,24 @@ class KwtSMS {
     }
 
     if (clientRef != null) {
-      final early = _refBegin(clientRef);
+      if (deduped.length > 200) {
+        return SendResult(
+          result: 'ERROR',
+          code: 'ERR_INVALID_INPUT',
+          description:
+              'clientRef works for at most 200 numbers per call. Nothing was sent.',
+          action: apiErrors['ERR_INVALID_INPUT'],
+          invalid: invalid,
+        );
+      }
+      // What this send would deliver; the order of the numbers does not matter.
+      final content = jsonEncode([
+        [...deduped]..sort(),
+        cleaned,
+        sender ?? _senderId,
+        testMode,
+      ]);
+      final early = _refBegin(clientRef, content);
       if (early != null) return early;
     }
 
@@ -828,15 +850,28 @@ class KwtSMS {
   }
 
   /// Claim a clientRef. Returns a result to hand back (nothing is sent), or null to go ahead.
-  SendResult? _refBegin(String ref) {
-    if (!_refs.containsKey(ref)) {
-      _refs[ref] = null;
+  SendResult? _refBegin(String ref, String content) {
+    final entry = _refs[ref];
+    if (entry == null) {
+      _refs[ref] = (content: content, result: null);
+      // Finished ones only: a running send must keep its reference.
       while (_refs.length > clientRefMaxEntries) {
-        _refs.remove(_refs.keys.first);
+        final done = _refs.entries.where((e) => e.value.result != null);
+        if (done.isEmpty) break;
+        _refs.remove(done.first.key);
       }
       return null;
     }
-    final stored = _refs[ref];
+    if (entry.content != content) {
+      return const SendResult(
+        result: 'ERROR',
+        code: 'REFERENCE_REUSED',
+        description:
+            'This client reference was already used for a different message.',
+        action: 'Use a new reference for each new message.',
+      );
+    }
+    final stored = entry.result;
     if (stored == null) {
       return const SendResult(
         result: 'ERROR',
@@ -866,7 +901,8 @@ class KwtSMS {
   /// Keep an OK or unknown result for the reference; forget it after any other error.
   void _refEnd(String ref, SendResult result) {
     if (result.result == 'OK' || result.code == 'UNKNOWN_OUTCOME') {
-      if (_refs.containsKey(ref)) _refs[ref] = result;
+      final entry = _refs[ref];
+      if (entry != null) _refs[ref] = (content: entry.content, result: result);
     } else {
       _refs.remove(ref);
     }

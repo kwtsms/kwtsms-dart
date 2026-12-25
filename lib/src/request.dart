@@ -71,6 +71,8 @@ Future<Map<String, dynamic>> apiRequest({
     client.connectionTimeout = const Duration(seconds: 15);
 
     final request = await client.postUrl(url);
+    // A followed redirect could post a message two times.
+    if (isSend) request.followRedirects = false;
     request.headers.set('Content-Type', 'application/json');
     request.headers.set('Accept', 'application/json');
     // 'kwtsms-dart/<version>', prefixed by the app token when given.
@@ -102,8 +104,13 @@ Future<Map<String, dynamic>> apiRequest({
       throw FormatException(errorMsg);
     }
 
-    // A send answered by a gateway or proxy (5xx, or JSON without a "result" key) is not a verdict: it may have been accepted.
-    if (isSend && (httpStatus >= 500 || !data.containsKey('result'))) {
+    // A redirect, a missing or null "result", or a 5xx without a kwtSMS error code is not a verdict on a send: it may have been accepted.
+    final apiError = data['result'] == 'ERROR' &&
+        RegExp(r'^ERR\d+$').hasMatch('${data['code']}');
+    if (isSend &&
+        (data['result'] == null ||
+            (httpStatus >= 300 && httpStatus < 400) ||
+            (httpStatus >= 500 && !apiError))) {
       errorMsg = 'Unexpected reply (HTTP $httpStatus)';
       throw UnknownOutcomeException(errorMsg);
     }
