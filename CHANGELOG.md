@@ -1,6 +1,17 @@
 # Changelog
 
-## [Unreleased]
+## [0.5.0] - 2027-01-07
+
+### Changed
+- The same `clientRef` with other numbers, message, sender ID or test flag now returns `REFERENCE_REUSED` and sends nothing. Before, it returned the first result and the new message was not sent.
+- A send to more than 200 numbers with a `clientRef` returns an error and sends nothing. Before, the reference was ignored.
+- A send to more than 200 numbers where no batch was accepted and at least one has no answer now returns `UNKNOWN_OUTCOME` as its code.
+- A send answered with a kwtSMS error code and HTTP 5xx now returns that code, not `UNKNOWN_OUTCOME`, and the `clientRef` can be used again.
+- A send no longer follows a redirect, so a message is never posted twice. A redirect or an empty result returns `UNKNOWN_OUTCOME`.
+- Message cleaning keeps text such as "1 < 2", and phone numbers with digits other than 0-9, Arabic or Persian are refused.
+
+### Fixed
+- Bug fixes.
 
 ## [0.4.1] - 2026-12-24
 

@@ -3,7 +3,7 @@ import 'package:kwtsms/kwtsms.dart';
 
 void main() {
   group('apiErrors', () {
-    test('contains all 33 error codes', () {
+    test('contains all 34 error codes', () {
       final expectedCodes = [
         'ERR001',
         'ERR002',
@@ -37,6 +37,7 @@ void main() {
         'ERR035',
         'ERR036',
         'ERR037',
+        'ERR038',
         'ERR_INVALID_INPUT',
       ];
       for (final code in expectedCodes) {

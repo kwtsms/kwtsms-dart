@@ -128,6 +128,10 @@ void main() {
       expectSameNumber(normalizePhone('9650${n.substring(3)}'), n);
     }, skip: testNumberSkip);
 
+    test('keeps the 0 in countries that need it (Ivory Coast)', () {
+      expect(normalizePhone('+225 07 12 34 56 78'), '2250712345678');
+    });
+
     test('does not strip when no trunk prefix', () {
       expect(normalizePhone('966559876543'), '966559876543');
     });
@@ -453,5 +457,18 @@ void main() {
       const entry = InvalidEntry(input: 'abc', error: 'no digits');
       expect(entry.toJson(), {'input': 'abc', 'error': 'no digits'});
     });
+  });
+
+  test('digits of other scripts are dropped and invalid', () {
+    expect(normalizePhone('9655000\u096B000'), '9655000000');
+    for (final raw in [
+      '\u096F' * 8,
+      '9655000000\u0966',
+      '\uFF19\uFF16\uFF1550000000',
+    ]) {
+      final (valid, error, _) = validatePhoneInput(raw);
+      expect(valid, isFalse);
+      expect(error, contains('not supported'));
+    }
   });
 }

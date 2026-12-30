@@ -56,6 +56,9 @@ class _FakeRequest implements HttpClientRequest {
   int contentLength = -1;
 
   @override
+  bool followRedirects = true;
+
+  @override
   void add(List<int> data) => _body.addAll(data);
 
   @override

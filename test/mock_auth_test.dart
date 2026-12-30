@@ -44,6 +44,9 @@ class _AuthErrorRequest implements HttpClientRequest {
   int contentLength = -1;
 
   @override
+  bool followRedirects = true;
+
+  @override
   void add(List<int> data) {}
 
   @override
