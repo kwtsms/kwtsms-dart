@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.5.0] - 2027-01-07
+## [0.5.0] - 2026-12-30
 
 ### Changed
 - The same `clientRef` with other numbers, message, sender ID or test flag now returns `REFERENCE_REUSED` and sends nothing. Before, it returned the first result and the new message was not sent.
