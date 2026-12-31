@@ -30,7 +30,6 @@ String classifyError(String? code) {
     'ERR002', // Missing parameter (bug)
     'ERR003', // Wrong credentials
     'ERR004', // No API access
-    'ERR005', // Account blocked
     'ERR008', // Sender ID banned
     'ERR010', // Zero balance
     'ERR011', // Insufficient balance

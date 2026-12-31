@@ -14,7 +14,6 @@ const Map<String, String> apiErrors = {
       'Wrong API username or password. Check KWTSMS_USERNAME and KWTSMS_PASSWORD. These are your API credentials, not your account mobile number.',
   'ERR004':
       'This account does not have API access. Contact kwtSMS support to enable it.',
-  'ERR005': 'This account is blocked. Contact kwtSMS support.',
   // ERR006 and ERR025 examples use the 965XXXXXXXX
   // placeholder, the old sample belongs to a real person.
   'ERR006':
@@ -52,8 +51,7 @@ const Map<String, String> apiErrors = {
   'ERR031': 'Message rejected: bad language detected.',
   'ERR032': 'Message rejected: spam detected.',
   'ERR033': 'No active coverage found. Contact kwtSMS support.',
-  // ERR034-ERR036 added from the API documentation (#sec-errors).
-  'ERR034': 'Your IP is a banned proxy or VPN. Send from a normal connection.',
+  // ERR035 and ERR036 added from the API documentation (#sec-errors).
   'ERR035': 'Daily international SMS limit reached.',
   'ERR036': 'Emoji are not supported.',
   // ERR037 added (HTTPS required).
