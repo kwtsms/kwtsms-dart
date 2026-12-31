@@ -13,7 +13,7 @@ const String apiBaseUrl = 'https://www.kwtsms.com/API/';
 // added so kwtSMS can count accounts per integration.
 // 0.2.0 release (User-Agent, placeholder number, ERR028 text).
 // 0.5.0 release
-const String kwtsmsVersion = '0.5.0';
+const String kwtsmsVersion = '0.6.0';
 
 /// Build the User-Agent from an optional app token: `[app token ]kwtsms-dart/<version>`.
 ///

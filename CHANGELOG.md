@@ -1,14 +1,13 @@
 # Changelog
 
-## [Unreleased]
+## [0.6.0] - 2027-01-01
 
 ### Changed
 - One API call takes up to 500 numbers, before 200. A longer list is split into groups of 500.
 - The list of error codes matches the API documentation: ERR005 and ERR034 are gone.
 
 ### Fixed
-- A local number of 9 digits or less keeps its 0 when it starts like a foreign country code (98000000).
-
+- Bug fixes.
 ## [0.5.0] - 2026-12-30
 
 ### Changed
