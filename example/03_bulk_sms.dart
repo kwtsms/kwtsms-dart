@@ -16,6 +16,7 @@ Future<void> main() async {
   final sms = KwtSMS.fromEnv();
 
   // The numbers below can belong to real people: this example runs only in test mode.
+  // A test message holds its credits until you delete it from the Queue in your kwtSMS account.
   if (!sms.testMode) {
     print('Set KWTSMS_TEST_MODE=1 first. This example sends to 1050 numbers.');
     return;
