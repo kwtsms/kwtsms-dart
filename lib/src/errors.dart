@@ -56,7 +56,7 @@ const Map<String, String> apiErrors = {
   'ERR036': 'Emoji are not supported.',
   // ERR037 added (HTTPS required).
   'ERR037':
-      'HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused from 2027-01-01.',
+      'HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused.',
   'ERR038':
       'The number does not accept SMS from kwtSMS. Nothing was charged. Do not send to this number again.',
   'ERR_INVALID_INPUT':
