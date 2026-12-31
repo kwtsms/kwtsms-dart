@@ -303,7 +303,8 @@ String normalizePhone(dynamic phone) {
   // Strip domestic trunk prefix (leading 0 after country code)
   // e.g. 9660559... -> 966559..., 97105x -> 9715x, 20010x -> 2010x
   final cc = findCountryCode(s);
-  if (cc != null) {
+  // A local number of 9 digits or less can start like a foreign code: it keeps its 0
+  if (cc != null && s.length > 9) {
     final local = s.substring(cc.length);
     // Some countries keep the 0 (Ivory Coast): a number that is good with it stays as it is
     if (local.startsWith('0') && !validatePhoneFormat(s).$1) {

@@ -102,6 +102,11 @@ void main() {
     }, skip: testNumberSkip);
 
     // Trunk prefix stripping tests
+    test('a short local number keeps its 0', () {
+      expect(normalizePhone('98000000'), '98000000');
+      expect(normalizePhone('55012345'), '55012345');
+    });
+
     test('strips Saudi trunk prefix: 9660559... -> 966559...', () {
       expect(normalizePhone('9660559876543'), '966559876543');
     });
