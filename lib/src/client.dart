@@ -488,7 +488,7 @@ class KwtSMS {
   ///
   /// For >500 numbers, automatically batches with 0.5s delay between batches.
   ///
-  /// [clientRef] is an optional reference (max 128 characters, up to 200
+  /// [clientRef] is an optional reference (max 128 characters, up to 500
   /// numbers per call). A repeat of the same reference on this client is not
   /// sent again. It is kept in this object only and never sent to the API.
   ///
