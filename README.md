@@ -170,7 +170,7 @@ print('Purchased: ${sms.cachedPurchased}');
 
 ### send(mobile, message, {sender, clientRef})
 
-Send SMS to one or more phone numbers. Auto-batches when >200 numbers.
+Send SMS to one or more phone numbers. Auto-batches when >500 numbers.
 
 ```dart
 // Single number
@@ -201,11 +201,11 @@ final result3 = await sms.send(
 - Numbers are deduplicated after normalization
 - Invalid numbers are collected in `result.invalid` without crashing
 - Message text is cleaned (emojis stripped, HTML removed, control chars removed)
-- For >200 numbers, splits into batches of 200 with 0.5s delay
+- For >500 numbers, splits into batches of 500 with 0.5s delay
 
 **Unknown outcome and `clientRef`:**
 - If a send may have reached kwtSMS but the answer was lost (timeout or reset after the request was written, non-JSON or cut-off reply), the result has `code == 'UNKNOWN_OUTCOME'`. Check the Sending Queue or message reports in your account before you send again. It is never retried automatically. A connect or DNS failure means the request never reached kwtSMS.
-- Optional `clientRef` (max 128 characters, up to 200 numbers per call, kept in this client only, never sent to the API): the same reference with the same numbers, message, sender ID and test mode after an OK or unknown result returns that result and sends nothing (`alreadySent` is true after OK); while the first send is running it returns `SEND_IN_PROGRESS`. The same reference with other content returns `REFERENCE_REUSED` and sends nothing: use a new reference for each new message. A call with a reference and more than 200 numbers is refused and nothing is sent. An API error does not keep the reference. The last 1000 references are remembered; the oldest finished ones are dropped, never one whose send is still running.
+- Optional `clientRef` (max 128 characters, up to 500 numbers per call, kept in this client only, never sent to the API): the same reference with the same numbers, message, sender ID and test mode after an OK or unknown result returns that result and sends nothing (`alreadySent` is true after OK); while the first send is running it returns `SEND_IN_PROGRESS`. The same reference with other content returns `REFERENCE_REUSED` and sends nothing: use a new reference for each new message. A call with a reference and more than 500 numbers is refused and nothing is sent. An API error does not keep the reference. The last 1000 references are remembered; the oldest finished ones are dropped, never one whose send is still running.
 
 ```dart
 final r = await sms.send('965XXXXXXXX', 'Your OTP is: 123456', clientRef: 'order-1042-otp');
@@ -645,8 +645,8 @@ Before going live:
 - **Phone normalization**: `+`, `00`, spaces, dashes, dots, parentheses stripped. Arabic-Indic digits converted. Leading zeros removed.
 - **Duplicate phone removal**: If the same number appears multiple times (in different formats), it is sent only once.
 - **Message cleaning**: Emojis removed (codepoint-safe). Hidden control characters (BOM, zero-width spaces, directional marks) removed. HTML tags stripped. Arabic-Indic digits in message body converted to Latin.
-- **Batch splitting**: More than 200 numbers are automatically split into batches of 200 with 0.5s delay between batches.
-- **ERR013 retry**: In bulk sends (more than 200 numbers) a queue-full error is retried up to 3 times with backoff (30s / 60s / 120s). A single send returns ERR013.
+- **Batch splitting**: More than 500 numbers are automatically split into batches of 500 with 0.5s delay between batches.
+- **ERR013 retry**: In bulk sends (more than 500 numbers) a queue-full error is retried up to 3 times with backoff (30s / 60s / 120s). A single send returns ERR013.
 - **Error enrichment**: Every API error response includes an `action` field with a developer-friendly fix hint.
 - **Credential masking**: Passwords are always masked as `***` in log files. Never exposed.
 - **Log file off by default**: No log file is written by default. To keep one, set `KWTSMS_LOG_FILE` or the log file argument to a full path outside any web folder: it holds phone numbers and message texts.

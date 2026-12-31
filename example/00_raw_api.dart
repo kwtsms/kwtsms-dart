@@ -163,7 +163,7 @@ Future<void> main() async {
   //   - Always POST (never GET: GET leaks credentials in server logs)
   //   - Always set Content-Type: application/json
   //   - Phone numbers must include the country code (e.g., 965XXXXXXXX)
-  //   - Multiple numbers: comma-separated, max 200 per request
+  //   - Multiple numbers: comma-separated, max 500 per request
   //   - Save msg-id immediately: you need it for status/delivery reports
   //   - "test": "1" queues the message but does NOT deliver it
 
@@ -191,7 +191,7 @@ Future<void> main() async {
 
   // ─── 6. Send to Multiple Numbers ────────────────────────────────────
   // Same endpoint, just comma-separate the numbers.
-  // Max 200 per request. For more, split into batches yourself.
+  // Max 500 per request. For more, split into batches yourself.
 
   print('\n--- 6. Send to Multiple Numbers ---');
   final multiSendResponse = await post('send', {

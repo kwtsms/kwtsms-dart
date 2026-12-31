@@ -1,7 +1,7 @@
 // FILE:      test/mock_bulk_test.dart
 // AUTHOR:    M Alhassoun
-// WHAT:      Offline test of send() with 250 numbers: internal bulk send in
-//            two batches (200 + 50) against an in-process fake HttpClient.
+// WHAT:      Offline test of send() with 550 numbers: internal bulk send in
+//            two batches (500 + 50) against an in-process fake HttpClient.
 // WHY:       Replaces the live 250-number bulk test, which sent test=1 to
 //            generated Kuwait numbers that belong to real people and held
 //            250 credits. Nothing here touches the network.
@@ -107,24 +107,24 @@ class _FakeResponse extends Stream<List<int>> implements HttpClientResponse {
 }
 
 void main() {
-  test('send() with 250 numbers batches 200 + 50 (mocked, offline)', () async {
+  test('send() with 550 numbers batches 500 + 50 (mocked, offline)', () async {
     final calls = <_Captured>[];
     final fake = _FakeHttpClient(calls);
 
-    // 250 unique generated Kuwait-format numbers. They never leave this
+    // 550 unique generated Kuwait-format numbers. They never leave this
     // process: every HttpClient in the zone is the fake above.
     final numbers =
-        List.generate(250, (i) => '9659${(1000000 + i).toString()}');
+        List.generate(550, (i) => '9659${(1000000 + i).toString()}');
 
     final sms =
         KwtSMS('dart_username', 'dart_password', testMode: true, logFile: '');
 
     final result = await HttpOverrides.runZoned(
-      () => sms.send(numbers.join(','), 'Dart bulk test 250 numbers'),
+      () => sms.send(numbers.join(','), 'Dart bulk test 550 numbers'),
       createHttpClient: (_) => fake,
     );
 
-    expect(calls.length, 2, reason: '250 numbers should need 2 requests');
+    expect(calls.length, 2, reason: '550 numbers should need 2 requests');
     for (final c in calls) {
       expect(c.url.host, 'www.kwtsms.com');
       expect(c.url.path, '/API/send/');
@@ -132,24 +132,24 @@ void main() {
     }
     final batch1 = (calls[0].payload['mobile'] as String).split(',');
     final batch2 = (calls[1].payload['mobile'] as String).split(',');
-    expect(batch1.length, 200);
+    expect(batch1.length, 500);
     expect(batch2.length, 50);
     expect([...batch1, ...batch2], numbers,
         reason: 'all numbers sent once, in order');
 
     expect(result.result, 'OK');
     expect(result.msgId, 'mock-1', reason: 'first batch msg-id is returned');
-    expect(result.numbers, 250);
-    expect(result.pointsCharged, 250);
-    expect(result.balanceAfter, 750);
-    expect(sms.cachedBalance, 750);
+    expect(result.numbers, 550);
+    expect(result.pointsCharged, 550);
+    expect(result.balanceAfter, 450);
+    expect(sms.cachedBalance, 450);
   });
 
   // decimal credits from the API do not throw and add up
   test('send() accepts decimal points-charged (mocked, offline)', () async {
     final fake = _FakeHttpClient(<_Captured>[])..pointsPer = 1.5;
     final numbers =
-        List.generate(250, (i) => '9659${(1000000 + i).toString()}');
+        List.generate(550, (i) => '9659${(1000000 + i).toString()}');
     final sms =
         KwtSMS('dart_username', 'dart_password', testMode: true, logFile: '');
     final result = await HttpOverrides.runZoned(
@@ -157,7 +157,7 @@ void main() {
       createHttpClient: (_) => fake,
     );
     expect(result.result, 'OK');
-    expect(result.pointsCharged, 375);
-    expect(result.balanceAfter, 625);
+    expect(result.pointsCharged, 825);
+    expect(result.balanceAfter, 175);
   });
 }

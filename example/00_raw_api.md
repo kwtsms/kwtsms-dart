@@ -191,7 +191,7 @@ POST /API/send/
 
 **Key rules:**
 - Phone numbers must include the country code (e.g., `965XXXXXXXX` not `XXXXXXXX`)
-- Multiple numbers: comma-separated in the `mobile` field, max 200 per request
+- Multiple numbers: comma-separated in the `mobile` field, max 500 per request
 - `"test": "1"` queues the message but does NOT deliver it. Its credits are held until you delete it from the Sending Queue in your kwtsms.com account.
 - **Always save the `msg-id`**: you need it for status checks and delivery reports
 - Sender ID is case-sensitive: `Kuwait` is not the same as `KUWAIT`
@@ -288,7 +288,7 @@ The `kwtsms` Dart package wraps these raw API calls and adds:
 - **Phone validation**: rejects emails, too-short/too-long numbers before calling the API
 - **Phone deduplication**: sends each number only once
 - **Message cleaning**: strips emojis, HTML tags, invisible Unicode characters
-- **Auto-batching**: >200 numbers split into batches of 200 with 0.5s delay
+- **Auto-batching**: >500 numbers split into batches of 500 with 0.5s delay
 - **ERR013 retry**: queue-full errors retried 3x with 30s/60s/120s backoff
 - **Error enrichment**: every error code mapped to a developer-friendly action message
 - **Balance caching**: cached after verify/send for quick access

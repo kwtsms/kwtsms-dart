@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- One API call takes up to 500 numbers, before 200. A longer list is split into groups of 500.
+
 ## [0.5.0] - 2026-12-30
 
 ### Changed

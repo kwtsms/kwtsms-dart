@@ -209,7 +209,7 @@ void main() {
     test('other exception type after the write is unknown, not re-sent in bulk',
         () async {
       final numbers =
-          List.generate(450, (i) => '9655${(1000000 + i).toString()}');
+          List.generate(1050, (i) => '9655${(1000000 + i).toString()}');
       final fake = _FakeHttpClient([
         _Step.reply(200, _okBody),
         _Step.closeFails(const TlsException('read failed')),
@@ -241,7 +241,7 @@ void main() {
     test('bulk continues after an unknown chunk and does not retry it',
         () async {
       final numbers =
-          List.generate(450, (i) => '9655${(1000000 + i).toString()}');
+          List.generate(1050, (i) => '9655${(1000000 + i).toString()}');
       final fake = _FakeHttpClient([
         _Step.reply(200, _okBody),
         _Step.closeFails(TimeoutException('timed out')),
@@ -295,7 +295,7 @@ void main() {
       _Step.reply(200, '{"result":"ERROR","code":"ERR010"}'),
       _Step.closeFails(const SocketException('reset')),
     ]);
-    final r = await _run(fake, () => _client().send(_many(201), 'Hi'));
+    final r = await _run(fake, () => _client().send(_many(501), 'Hi'));
     expect((r.result, r.code, r.action), ('ERROR', 'UNKNOWN_OUTCOME', _action));
   });
 
@@ -328,15 +328,15 @@ void main() {
       expect(fake.requests, 1);
     });
 
-    test('more than 200 numbers sends nothing', () async {
+    test('more than 500 numbers sends nothing', () async {
       final fake = _FakeHttpClient([_Step.reply(200, _okBody)]);
       final c = _client();
       final r =
-          await _run(fake, () => c.send(_many(201), 'Hi', clientRef: 'r1'));
+          await _run(fake, () => c.send(_many(501), 'Hi', clientRef: 'r1'));
       expect((r.result, r.code), ('ERROR', 'ERR_INVALID_INPUT'));
       expect(fake.requests, 0);
       final ok =
-          await _run(fake, () => c.send(_many(200), 'Hi', clientRef: 'r1'));
+          await _run(fake, () => c.send(_many(500), 'Hi', clientRef: 'r1'));
       expect(ok.result, 'OK');
     });
 
@@ -452,7 +452,7 @@ void main() {
   });
 
   group('blocked numbers', () {
-    const many = 450;
+    const many = 1050;
     List<String> numbers() =>
         List.generate(many, (i) => '9655${(1000000 + i).toString()}');
     String okWith(String extra) =>

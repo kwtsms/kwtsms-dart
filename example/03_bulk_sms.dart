@@ -1,10 +1,10 @@
-// 03_bulk_sms.dart -- Sending SMS to more than 200 numbers.
+// 03_bulk_sms.dart -- Sending SMS to more than 500 numbers.
 //
 // Demonstrates: bulk send with automatic batching, result tracking,
 // and msg-id collection.
 //
-// The library automatically splits lists of >200 numbers into batches
-// of 200, with a 0.5s delay between each batch. ERR013 (queue full)
+// The library automatically splits lists of >500 numbers into batches
+// of 500, with a 0.5s delay between each batch. ERR013 (queue full)
 // is retried automatically with exponential backoff.
 //
 // Run:
@@ -19,10 +19,10 @@ Future<void> main() async {
     print('[TEST MODE] Messages are queued but NOT delivered.\n');
   }
 
-  // Build a list of 450 numbers for demonstration.
+  // Build a list of 1050 numbers for demonstration.
   // In production these would come from a database or CSV.
   final numbers = <String>[];
-  for (var i = 0; i < 450; i++) {
+  for (var i = 0; i < 1050; i++) {
     // Generate sample Kuwait numbers (these are not real).
     final suffix = (50000000 + i).toString();
     numbers.add('965$suffix');

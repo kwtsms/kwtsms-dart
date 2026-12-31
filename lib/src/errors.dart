@@ -20,7 +20,7 @@ const Map<String, String> apiErrors = {
   'ERR006':
       'No valid phone numbers. Make sure each number includes the country code (e.g., 965XXXXXXXX for Kuwait, not XXXXXXXX).',
   'ERR007':
-      'Too many numbers in a single request (maximum 200). Split into smaller batches.',
+      'Too many numbers in a single request (maximum 500). Split into smaller batches.',
   'ERR008':
       'This sender ID is banned or not found. Sender IDs are case sensitive ("Kuwait" is not the same as "KUWAIT"). Check your registered sender IDs at kwtsms.com.',
   'ERR009': 'Message is empty. Provide a non-empty message text.',

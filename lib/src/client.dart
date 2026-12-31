@@ -486,7 +486,7 @@ class KwtSMS {
   /// are collected in [SendResult.invalid] without crashing the call.
   /// Numbers are deduplicated after normalization.
   ///
-  /// For >200 numbers, automatically batches with 0.5s delay between batches.
+  /// For >500 numbers, automatically batches with 0.5s delay between batches.
   ///
   /// [clientRef] is an optional reference (max 128 characters, up to 200
   /// numbers per call). A repeat of the same reference on this client is not
@@ -517,8 +517,8 @@ class KwtSMS {
         .where((s) => s.isNotEmpty)
         .toList();
 
-    // A reference works for one API call only: _sendToPhones refuses it above 200 numbers.
-    if (rawNumbers.length > 200 && clientRef == null) {
+    // A reference works for one API call only: _sendToPhones refuses it above 500 numbers.
+    if (rawNumbers.length > 500 && clientRef == null) {
       // Delegate to bulk send and convert result
       final bulkResult = await sendBulk(rawNumbers, message, sender: sender);
       // Nothing confirmed, but a lost batch may have been accepted: not a plain failure.
@@ -549,7 +549,7 @@ class KwtSMS {
 
   /// Explicitly send SMS to multiple phone numbers in batches.
   ///
-  /// Splits into batches of 200 with 0.5s delay between batches.
+  /// Splits into batches of 500 with 0.5s delay between batches.
   /// ERR013 (queue full) is retried up to 3 times with exponential backoff.
   Future<BulkSendResult> sendBulk(
     List<String> mobiles,
@@ -823,12 +823,12 @@ class KwtSMS {
     }
 
     if (clientRef != null) {
-      if (deduped.length > 200) {
+      if (deduped.length > 500) {
         return SendResult(
           result: 'ERROR',
           code: 'ERR_INVALID_INPUT',
           description:
-              'clientRef works for at most 200 numbers per call. Nothing was sent.',
+              'clientRef works for at most 500 numbers per call. Nothing was sent.',
           action: apiErrors['ERR_INVALID_INPUT'],
           invalid: invalid,
         );
@@ -1010,12 +1010,12 @@ class KwtSMS {
       );
     }
 
-    // Split into batches of 200
+    // Split into batches of 500
     final batches = <List<String>>[];
-    for (var i = 0; i < deduped.length; i += 200) {
+    for (var i = 0; i < deduped.length; i += 500) {
       batches.add(deduped.sublist(
         i,
-        i + 200 > deduped.length ? deduped.length : i + 200,
+        i + 500 > deduped.length ? deduped.length : i + 500,
       ));
     }
 
@@ -1085,7 +1085,7 @@ class KwtSMS {
     );
   }
 
-  /// Send a single batch (up to 200 numbers) with ERR013 retry.
+  /// Send a single batch (up to 500 numbers) with ERR013 retry.
   Future<Map<String, dynamic>> _sendSingleBatch(
     List<String> numbers,
     String cleanedMessage, {
