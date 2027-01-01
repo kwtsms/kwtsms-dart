@@ -367,6 +367,16 @@ String normalizePhone(dynamic phone) {
   // Validate against country-specific format rules (length + mobile prefix)
   final (formatValid, formatError) = validatePhoneFormat(normalized);
   if (!formatValid) {
+    // A Kuwait number typed without 965 looks like the start of another country's number
+    if (RegExp(r'^[4569]\d{7}$').hasMatch(normalized) &&
+        !RegExp(r'\+|^(00|\u0660\u0660|\u06f0\u06f0)').hasMatch(raw)) {
+      return (
+        false,
+        "'$raw' has no country code or is not complete. "
+            'For a Kuwait number add 965 in front, for example 965XXXXXXXX',
+        normalized,
+      );
+    }
     return (false, formatError, normalized);
   }
 
