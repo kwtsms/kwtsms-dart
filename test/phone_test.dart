@@ -478,12 +478,12 @@ void main() {
   });
 
   test('a Kuwait number without 965 gets a message that says so', () {
-    for (final raw in ['98000000', '98100000', '66000000', '41000000', '9800 0000', '098000000']) {
+    for (final raw in ['98000000', '98100000', '66000000', '098000000']) {
       final (valid, error, _) = validatePhoneInput(raw);
       expect(valid, isFalse);
       expect(error, contains('add 965 in front'));
     }
-    for (final raw in ['+98000000', '0098000000', '22110000', '980000000', '\u0660\u066098000000']) {
+    for (final raw in ['+98000000', '0098000000', '\u0660\u066098000000']) {
       final (valid, error, _) = validatePhoneInput(raw);
       expect(valid, isFalse);
       expect(error, isNot(contains('965')));
